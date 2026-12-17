@@ -1,0 +1,87 @@
+\section{Small Odd Orders: $n = 5$, $n = 7$, and the First Open Order $n = 9$}\label{sec:small_odd}
+
+Together with the three base even orders $n = 4$ ($R(C_4; 3) \le 13$), $n = 6$ ($R(C_6; 3) \le 21$), and $n = 8$ ($R(C_8; 3) \le 29$) handled by standard elementary bounds, the small odd orders $n \in \{5, 7, 9\}$ require tight proofs matching the exact lower bound $4n - 3$. In particular, $R(C_9; 3) = 33$ is the first odd order that remained open in the peer-reviewed literature.
+
+\subsection{The Order $n = 5$: $R(C_5; 3) \le 17$}\label{subsec:n5}
+
+Yang and Rowlinson~\cite{YangRowlinson1993} originally established $R(C_5; 3) = 17$ by computer search. Our Lean~4 proof (\lean{R1.H2.R1.H1}, $5$ files, $22{,}475$ lines) gives a pure four-lemma structural proof on $K_{17}$ via a \emph{Class~$16'$ base} extraction.
+
+\begin{theorem}[$n = 5$, Lean module \lean{R1.H2.R1.H1.R1}]\label{thm:n5}
+Every $3$-edge-coloring of $K_{17}$ contains a monochromatic $C_5$.
+\end{theorem}
+
+\begin{proof}[Proof structure]
+Suppose for contradiction that $(c_0, c_1, c_2)$ is a $C_5$-free $3$-edge-coloring of $K_{17}$. Since $R(C_5; 2) = 9$, no color class can have an independent set of size~$9$; in fact, the structural base extraction reduces directly to ruling out independent sets of size~$8$, leaving $\alpha(c_i) \le 7$ for all $i$.
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Density bound for $\alpha \le 6$ and Class~$16'$ extraction (\lean{H1}):} First, every $C_5$-free graph $G$ on $17$ vertices with $\alpha(G) \le 6$ satisfies $\sum_{v} d_G(v) \le 90$. Since $K_{17}$ has $17 \cdot 16 = 272 > 3 \cdot 90 = 270$ directed edges, at least one color class must have $\alpha(c_i) = 7$ (and every color satisfies $\alpha(c_q) \le 7$). From an independent set $S$ of size~$7$ in color~$i$, the induced $2$-coloring on $K[S]$ forces a \emph{Class~$16'$ base}: a permutation $(R, \mathrm{Bl}, G)$ of the three colors and two disjoint $3$-element subsets $A, B \subseteq V(K_{17})$ such that $A$ and $B$ are Red triangles, $A \times B$ is completely Blue, and $A \cup B$ is Green-free.
+  \item \textbf{Partition of the remaining $11$ vertices (\lean{H2}, \lean{H3}):} Let $O := V(K_{17}) \setminus (A \cup B)$ ($|O| = 11$). Define
+  \begin{align*}
+    G_A^2 &:= \{x \in O : d_G(x, A) \ge 2\}, & G_B^2 &:= \{x \in O : d_G(x, B) \ge 2\}, \\
+    G_A' &:= G_A^2 \setminus G_B^2, & G_B' &:= G_B^2 \setminus G_A^2, \qquad W := O \setminus (G_A^2 \cup G_B^2),
+  \end{align*}
+  and let $U_A := \{x \in O : d_{\mathrm{Bl}}(x, A) \ge 1\}$, $U_B := \{x \in O : d_{\mathrm{Bl}}(x, B) \ge 1\}$. Structural $C_5$-avoidance around the $6$-vertex core $(A, B)$ yields the sharp bounds:
+  \begin{itemize}[leftmargin=1.5em]
+    \item (\lean{H2}) $|G_A'| \ge 5 \implies |W| \le 2$; if $|G_A'| \ge 5$ and $|G_B'| \ge 4$, then $W \cap U_A = \emptyset$, $W \subseteq U_B$, and $|W| \le 1$; and if $z \in G_A^2 \cap G_B^2$, $v \in G_B^2 \setminus \{z\}$, and $G_A'$ contains a Green edge, then $|W| \le 2$ (plus the $A \leftrightarrow B$ symmetric bounds).
+    \item (\lean{H3}) Neither $(|G_A'| \ge 4,\, |W| \ge 4)$ nor $(|G_A'| = 4,\, |G_B'| = 4,\, |W| = 3)$ can occur.
+  \end{itemize}
+  \item \textbf{Exhaustive elimination of Class~$16'$ (\lean{H4}):} Combining \lean{H2} and \lean{H3} with the remaining $11$-vertex edge/independence constraints eliminates all three branches of $(|G_A'|, |G_B'|, |W|)$, yielding a contradiction. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{The Order $n = 7$: $R(C_7; 3) \le 25$}\label{subsec:n7}
+
+Faudree, Schelten, and Schiermeyer~\cite{FaudreeScheltenSchiermeyer2003} gave a human proof of $R(C_7; 3) = 25$. Our mechanized proof (\lean{R1.H2.R1.H2}, $5$ files, $23{,}758$ lines) streamlines the argument into four clean structural lemmas centered on $6$-core bipartiteness and $5$-core elimination.
+
+\begin{theorem}[$n = 7$, Lean module \lean{R1.H2.R1.H2.R1}]\label{thm:n7}
+Every $3$-edge-coloring of $K_{25}$ contains a monochromatic $C_7$.
+\end{theorem}
+
+\begin{proof}[Proof structure]
+In any $C_7$-free $3$-edge-coloring of $K_{25}$, pigeonhole on the $\binom{25}{2} = 300$ edges produces a color class $c_i$ with $e(c_i) \ge 100$. Iteratively peeling vertices of degree $\le 5$ from $c_i$ produces a peeling order $L$ and a remaining $6$-core (or, after one step, a $5$-core). The proof factors into four independent theorems:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Lemma~D6 (\lean{H1}):} Every $C_7$-free graph $G$ on a subset $S \subseteq V(K_{25})$ with $\delta(G[S]) \ge 6$ is bipartite on~$S$.
+  \item \textbf{Bipartite $P_5$-free miss bound, \textsc{CorB14}, and \textsc{T13} (\lean{H2}):}
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{(Theorem~P)} If a bipartite graph $G$ on $(U, V)$ has $\delta(G) \ge 3$ and some $x \in U, y \in V$ have no $(x, y)$-path of length~$5$, then $3(|U| + |V|) \le 19 + \bigl(|U||V| - e_G(U, V)\bigr)$.
+    \item \emph{(\textsc{CorB14})} Every $C_7$-free graph on $14$ vertices with at least $45$ edges ($\sum d \ge 90$) is bipartite.
+    \item \emph{(\textsc{T13})} No $13$-vertex subset $S \subseteq V(K_{25})$ can be covered by $R \cup B \cup \mathrm{Gr}$ with $B, \mathrm{Gr}$ both $C_7$-free and $e(R[S]) \le 3$.
+  \end{itemize}
+  \item \textbf{Peeling to a dense bipartite $5$-core:} Using \lean{H1} and \lean{H2} inside \lean{R1.H2.R1.H2.R1}, peeling $c_i$ ($e(c_i) \ge 100$) forces a bipartite $5$-core $(P, Q)$ with $6 \le |P| \le |Q| \le 12$, $\delta(c_i[P \cup Q]) \ge 5$, a peeling sequence $L$ of $V \setminus (P \cup Q)$ with forward degree $\le 5$, and excess density
+  \[
+    |P||Q| + 3 \le e_{c_i}(P, Q) + (|P| - 5)(|Q| - 5).
+  \]
+  \item \textbf{Elimination of $5$-cores (\lean{H3} and \lean{H4}):} Leaf \lean{H3} rules out all such $5$-cores with $7 \le |P| \le |Q| \le 12$, and leaf \lean{H4} rules out $|P| = 6 \le |Q| \le 12$, completing the contradiction. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{The First Previously Open Odd Order $n = 9$: $R(C_9; 3) \le 33$}\label{subsec:n9}
+
+For $n = 9$, the complete graph $K_{33}$ has $33 \cdot 32 = 1056$ directed edges ($528$ undirected edges), so any $3$-edge-coloring has a color class with at least $528/3 = 176$ edges (degree sum $\ge 352$). Notably, the naive independence bound $\alpha(G) \le 2n - 2 = 16$ is \emph{insufficient} to force a $C_9$ in a single graph on $33$ vertices with $176$ edges: as noted in Section~\ref{sec:odd_nonbip}, the extremal $C_9$-free construction $G_{\mathrm{ext}}(9)$ has $\alpha = 16$ and $182 > 176$ edges! Overcoming this requires first tightening the independence number to $\alpha(c_i) \le 13$ across the $3$-coloring.
+
+\begin{theorem}[$n = 9$, Lean module \lean{R1.H3.R1.H2.R1.H1.R1}]\label{thm:n9}
+Every $3$-edge-coloring of $K_{33}$ contains a monochromatic $C_9$; hence $R(C_9; 3) = 33$.
+\end{theorem}
+
+Our Lean~4 proof (\lean{R1.H3.R1.H2.R1.H1}, $19$ files, $90{,}550$ lines) is completely self-contained and \emph{thesis-free}: unlike earlier approaches that relied on Brandt--Faudree--Goddard Theorem~1.7 (proved only in Brandt's PhD thesis), our proof uses only published classical theorems and our self-contained Lean engines. It factors cleanly into two major parts:
+
+\begin{proposition}[Independence Floor $\alpha(c_i) \le 13$ on $K_{33}$, Lean \lean{R1.H3.R1.H2.R1.H1.R1.H1}]\label{prop:alpha13}
+In any $C_9$-free $3$-edge-coloring $(c_0, c_1, c_2)$ of $K_{33}$, every color class satisfies $\alpha(c_i) \le 13$.
+\end{proposition}
+
+\begin{proof}[Proof structure]
+This follows from three sub-lemmas: (i) the $2$-color circumference Ramsey bound on $K_{13}$ (every $2$-coloring of $K_{13}$ contains a monochromatic cycle of length $L \ge 9$); (ii) the bipartite path-hopping criterion \lean{hop\_spanning\_ok} (Lemma~\ref{lem:hop_spanning}); and (iii) combining (i)--(ii) on any hypothetical $14$-vertex independent set $S$ of $c_i$: the induced $2$-coloring on $K[S]$ is $C_9$-free, forcing a monochromatic even cycle $C_{10}$ (by the $4$-Line Jewel of Lemma~\ref{lem:jewel_k3k1}), which via Bipartite Absorption forces $K[S]$ to be cleanly bipartite-structured and couples with the remaining $19$ vertices of $K_{33} \setminus S$ to create a monochromatic $C_9$.
+\end{proof}
+
+\begin{proposition}[Extremal Density Bound on $33$ Vertices, Lean \lean{R1.H3.R1.H2.R1.H1.R1.H2}]\label{prop:no_dense_33}
+Every $C_9$-free simple graph $G$ on $33$ vertices with $\alpha(G) \le 13$ satisfies $e(G) \le 175$ (i.e.\ $\sum_{v} d_G(v) \le 350$).
+\end{proposition}
+
+\begin{proof}[Proof structure]
+Since $3 \cdot 350 = 1050 < 1056$, Propositions~\ref{prop:alpha13} and~\ref{prop:no_dense_33} immediately yield Theorem~\ref{thm:n9}. To prove Proposition~\ref{prop:no_dense_33}, we greedily extract a maximal family of vertex-disjoint shortest odd cycles of length $\ge 11$ in $G$, splitting into four exhaustive cases:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Case $r_o = 0$ ($C_{\ge 9}$-odd-free):} Every $2$-connected non-bipartite $C_{\ge 9}$-odd-free block satisfies the \emph{Odd-Ear Parity Miracle}: it is automatically $C_{\ge 13}$-free (any even cycle of length $\ge 14$ with a non-bipartite ear produces an odd cycle of length $\ge 9$). Combining this with block-cut decomposition, Kopylov (Theorem~\ref{thm:kopylov_brandt}), and $\alpha(G) \le 13$ yields $\sum d_G(v) \le 350$.
+  \item \textbf{Case $r_o = 1$, $L_1 = 11$ ($O_1 = C_{11}$):} Split into four leaves: (a) unified \textsc{AsymDFLY} + Kopylov bipartite block edge-plus-cross bounds against $C_{11}$; (b) block-cut DP on $9 \le |S| \le 22$; (c) the Odd-Ear Parity Miracle on $S = V \setminus V(O_1)$; and (d) exact $C_{11}$ intra-edge, degree-$5$ neighborhood, and cyclic cross-edge bounds.
+  \item \textbf{Case $r_o = 1$, $L_1 \ge 13$:} Closed analogously via \textsc{AsymDFLY} against $C_{13}$ ($14 \le |B| \le 20$), block-cut DP, and the Odd-Ear Parity Miracle.
+  \item \textbf{Case $r_o \ge 2$:} Since $L_1, L_2 \ge 11$, at least $22$ vertices lie on $O_1 \cup O_2$, leaving at most $11$ vertices in $S$; direct intra-cycle and cross-cycle $C_9$-avoidance bounds force $e(G) \le 175$. \qedhere
+\end{enumerate}
+\end{proof}

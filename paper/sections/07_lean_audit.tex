@@ -1,0 +1,108 @@
+\section{Lean~4 Formalization, Verification Protocol, and Public Archive}\label{sec:lean_audit}
+
+To guarantee absolute mathematical certainty across both the algebraic tail proofs and every finite-regime integer inequality ($5 \le m \le 554$ for even $n = 2m$, $11 \le n \le 499$ for odd $n$, and $n \in \{5, 7, 9\}$), the entire proof was mechanized and kernel-verified in Lean~4 (\texttt{v4.33.1}) with Mathlib, targeting the formal statement \lean{Erdos556.erdos\_556} from \texttt{FormalConjectures.ErdosProblems.556}:
+\begin{quote}
+\small
+$\forall\, n : \N,\; 4 \le n \to \forall\, c : \mathrm{Fin}\, 3 \to \mathrm{SimpleGraph}(\mathrm{Fin}(4n - 3)),$\\
+\hspace*{1em}$(\top : \mathrm{SimpleGraph}(\mathrm{Fin}(4n - 3))).\mathrm{IsEdgeColouring}\, c \to \exists\, i,\; \mathrm{cycleGraph}\, n \sqsubseteq c\, i.$
+\end{quote}
+
+\subsection{Complete Reduction Tree and File-Level Metrics}
+
+The complete reduction tree of \lean{Erdos556.erdos\_556} comprises \textbf{$681$ reachable Lean~4 files} with \textbf{zero open leaves}:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{$5$ base-order modules} handling the top-level case split \lean{R1} ($n = 4$, $5 \le n \le 8$, $n \ge 9$), the base even cases $n = 4$ (\lean{R1.H1}), $n = 6$ (\lean{R1.H2.R1}), and $n = 8$ (\lean{R1.H2.R1.H3}), and the even/odd $n \ge 9$ parity split (\lean{R1.H3.R1}).
+  \item \textbf{$676$ new Lean~4 modules} ($232$ reduction modules and $444$ leaf proof modules) constructed and kernel-verified in this work, totaling \textbf{$2{,}066{,}547$ lines} ($2{,}008{,}348$ non-blank lines) and \textbf{$125{,}555{,}983$ bytes ($119.74\text{ MiB}$)}.
+\end{itemize}
+
+Table~\ref{tab:lean_metrics} records the exact sub-branch counts measured directly from the archived Lean~4 proof tree.
+
+\begin{table}[ht]
+\centering
+\caption{Exact per-subbranch Lean~4 formalization metrics for all $676$ new verified modules. Every file is $\le 512\text{ KiB}$ and verified with zero non-standard axioms (\texttt{axioms = []}).}
+\label{tab:lean_metrics}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Sub-branch (Prefix under \lean{Erdos556.erdos\_556.}) & Red. & Prf. & Total & Lines & Size (MiB) \\
+\midrule
+$n = 5$ (\lean{R1.H2.R1.H1}) & 1 & 4 & 5 & 22{,}475 & 1.38 \\
+$n = 7$ (\lean{R1.H2.R1.H2}) & 1 & 4 & 5 & 23{,}758 & 1.25 \\
+\midrule
+Even $n \ge 10$ root (\lean{R1.H3.R1.H1.R1}) & 1 & 0 & 1 & 245 & 0.01 \\
+\quad \lean{H1}: Diagonal $\br(C_{2m}, C_{2m}) \le 2m$ & 1 & 3 & 4 & 20{,}323 & 1.22 \\
+\quad \lean{H2}: Case $r = 0$ ($C_{\ge 2m}$-free) & 1 & 2 & 3 & 16{,}117 & 0.94 \\
+\quad \lean{H3}: Case $d \ge 8$ (long-gap cycles) & 1 & 2 & 3 & 9{,}723 & 0.56 \\
+\quad \lean{H4} root ($1 \le d \le 7$) & 1 & 0 & 1 & 93 & 0.00 \\
+\qquad \lean{H4.H1}: Bipartite GHLM Thm~3.1 (all $k \ge 1$) & 1 & 3 & 4 & 9{,}946 & 0.61 \\
+\qquad \lean{H4.H2}: Jackson Thm~1 \& Thm~9 (\lean{JacksonVZ}) & 1 & 2 & 3 & 12{,}955 & 0.75 \\
+\qquad \lean{H4.H3}: Pure algebraic tail ($m \ge 555$) & 1 & 4 & 5 & 11{,}039 & 0.66 \\
+\qquad \lean{H4.H4}: Four-band finite closure ($5 \le m \le 554$) & 145 & 294 & 439 & 1{,}162{,}598 & 68.65 \\
+\midrule
+Odd $n \ge 9$ root (\lean{R1.H3.R1.H2.R1}) & 1 & 0 & 1 & 58 & 0.00 \\
+\quad \lean{H1}: Base odd order $n = 9$ ($K_{33}$) & 6 & 13 & 19 & 90{,}550 & 5.03 \\
+\quad \lean{H2}: Universal sharp $\alpha(c_i) \le (3n-1)/2$ & 1 & 3 & 4 & 10{,}395 & 0.62 \\
+\quad \lean{H3} root (Block-cut decomposition) & 1 & 0 & 1 & 1{,}374 & 0.07 \\
+\qquad \lean{H3.H1}: Small non-bipartite block bound & 0 & 1 & 1 & 6{,}308 & 0.33 \\
+\qquad \lean{H3.H2}: Missing Theorem~2 (bipartite block) & 4 & 6 & 10 & 40{,}826 & 2.47 \\
+\qquad \lean{H3.H3} root (Odd-First \textsc{H-BRE} split at $501$) & 1 & 0 & 1 & 49 & 0.00 \\
+\qquad\quad \lean{H3.H3.H1}: Pure algebraic tail ($n \ge 501$) & 10 & 18 & 28 & 106{,}080 & 5.83 \\
+\qquad\quad \lean{H3.H3.H2}: Finite odd regime ($11 \le n \le 499$) & 53 & 85 & 138 & 521{,}635 & 29.35 \\
+\midrule
+\textbf{Grand Total (verified archive)} & \textbf{232} & \textbf{444} & \textbf{676} & \textbf{2{,}066{,}547} & \textbf{119.74} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero-Axiom Kernel Verification and Public Archive}
+
+Every one of the $676$ modules satisfied the following verification protocol locally on Apple Silicon (16~GB RAM):
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Kernel typechecking and axiom audit:} Every file compiles cleanly under Lean~4 (\texttt{v4.33.1}) and Mathlib with strict $\le 512\text{ KiB}$ file size, zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms (relying solely on Lean's standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), and exact type-level agreement with every declared reduction hypothesis.
+  \item \textbf{Full tree completeness audit:} Automated dependency-graph auditing confirmed that all $681$ reachable nodes form a closed, acyclic reduction tree rooted at the main theorem \lean{Erdos556.erdos\_556} with zero open leaves and verified SHA-256 checksums across all $676$ files.
+  \item \textbf{Public repository:} The complete $676$-file Lean~4 formalization, SHA-256 manifest, compiled PDF, and LaTeX source of this manuscript are publicly archived at \url{https://github.com/ancientastronauttheorist/erdos-556}.
+\end{enumerate}
+
+\appendix
+
+\section{Theorem-to-Lean-Module Cross-Reference Map}\label{app:xref}
+
+Table~\ref{tab:xref} maps every major theorem and structural engine presented in Sections~\ref{sec:prelim}--\ref{sec:odd_nonbip} to its exact verified Lean~4 module (abbreviating the common prefix \lean{Erdos556.erdos\_556.}).
+
+\begin{table}[ht]
+\centering
+\caption{Exact correspondence between mathematical results in this paper and verified Lean~4 modules.}
+\label{tab:xref}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Description & Lean~4 Module (under \texttt{Erdos556.erdos\_556.}) \\
+\midrule
+Theorem~\ref{thm:n5} & $R(C_5; 3) \le 17$ (Class~$16'$ elimination) & \texttt{R1.H2.R1.H1.R1} (+ 4 leaves) \\
+Theorem~\ref{thm:n7} & $R(C_7; 3) \le 25$ ($6$-core bipartiteness, $5$-core) & \texttt{R1.H2.R1.H2.R1} (+ 4 leaves) \\
+Theorem~\ref{thm:n9} & $R(C_9; 3) \le 33$ (thesis-free $K_{33}$ proof) & \texttt{R1.H3.R1.H2.R1.H1.R1} \\
+Proposition~\ref{prop:alpha13} & $\alpha(c_i) \le 13$ on $K_{33}$ ($K_{13}$ circ.\ + hopping) & \texttt{R1.H3.R1.H2.R1.H1.R1.H1.R1} \\
+Proposition~\ref{prop:no_dense_33} & $e(G) \le 175$ on $K_{33}$ (Odd-Ear Parity Miracle) & \texttt{R1.H3.R1.H2.R1.H1.R1.H2.R1} \\
+\midrule
+Theorem~\ref{thm:br_c2m} & $\br(C_{2m}, C_{2m}) \le 2m$ ($m \ge 5$, non-inductive) & \texttt{R1.H3.R1.H1.R1.H1.R1} \\
+Theorem~\ref{thm:even_r0_d8}(1) & Even Case $r = 0$ ($C_{\ge 2m}$-free centroid) & \texttt{R1.H3.R1.H1.R1.H2.R1} \\
+Theorem~\ref{thm:even_r0_d8}(2) & Even Case $d \ge 8$ (long-gap greedy cycles) & \texttt{R1.H3.R1.H1.R1.H3.R1} \\
+Theorem~\ref{thm:bip_ghlm} & Bipartite GHLM Thm~3.1 (all $k \ge 1$, from scratch) & \texttt{R1.H3.R1.H1.R1.H4.R1.H1.R1} \\
+Theorem~\ref{thm:jackson} & Jackson Thm~9 ($g_{\mathrm{EG}}$) \& Thm~1 (\texttt{JacksonVZ}) & \texttt{R1.H3.R1.H1.R1.H4.R1.H2.R1} \\
+Theorems~\ref{thm:two_row}--\ref{thm:kneser_jumps} & 2-Row, Top-2 $3$-conn.\ Core, Kneser $S \neq T$, $m \ge 555$ & \texttt{R1.H3.R1.H1.R1.H4.R1.H3.R1} \\
+Section~\ref{sec:even}.4 & Four-band even finite closure ($5 \le m \le 554$) & \texttt{R1.H3.R1.H1.R1.H4.R1.H4.R1} \\
+\midrule
+Lemma~\ref{lem:hop_spanning} & Woodall / Bipartite Path Hopping (\texttt{hop\_spanning\_ok}) & \texttt{R1.H3.R1.H2.R1.H2.R1.H2} \\
+Theorem~\ref{thm:alpha_floor} & Universal Sharp Independence Floor $\alpha \le \frac{3n-1}{2}$ & \texttt{R1.H3.R1.H2.R1.H2.R1} \\
+Theorem~\ref{thm:block_cut} & Peel-Free Block-Cut Reduction (all odd $n \ge 11$) & \texttt{R1.H3.R1.H2.R1.H3.R1} \\
+Lemma~\ref{lem:jewel_k3k1}(3) & $K_{3k+1}$ $1$-Cleanly Bipartite-Structured Theorem & \texttt{R1.H3.R1.H2.R1.H3.R1.H2.R1.H1} \\
+Theorem~\ref{thm:onesided} & One-Sided $d$-Cleanly Bipartite Closure (Thm~3.1) & \texttt{R1.H3.R1.H2.R1.H3.R1.H2.R1.H2} \\
+Theorem~\ref{thm:missing_thm2} & Unified Structure Theorem (Thm~4.1) \& Missing Thm~2 & \texttt{R1.H3.R1.H2.R1.H3.R1.H2.R1} \\
+\midrule
+Theorem~\ref{thm:odd_hbre} & Odd-First \textsc{H-BRE} split at $n_{\mathrm{alg}} = 501$ & \texttt{R1.H3.R1.H2.R1.H3.R1.H3.R1} \\
+Section~\ref{sec:odd_nonbip}.3 & Odd algebraic tail $n \ge 501$ ($r_o \in \{0,1,2,3\}$) & \texttt{R1.H3.R1.H2.R1.H3.R1.H3.R1.H1.R1} \\
+Theorem~\ref{thm:caseA_dichotomy} & \textsc{CaseA} dichotomy (Williamson vs.\ AsymDFLY) & \texttt{...H3.R1.H1.R1.H2.R1.H4.R1} \\
+Section~\ref{sec:odd_nonbip}.3 & Compact finite odd regime $11 \le n \le 499$ ($R_3(C_{11})=41$) & \texttt{R1.H3.R1.H2.R1.H3.R1.H3.R1.H2.R1} \\
+\bottomrule
+\end{tabular}
+\end{table}

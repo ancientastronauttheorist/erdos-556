@@ -1,0 +1,75 @@
+\section{Odd Cycles $n = 2k + 1 \ge 11$, Part II: Dominant Non-Bipartite Blocks via Odd-First \textsc{H-BRE}}\label{sec:odd_nonbip}
+
+By Theorems~\ref{thm:alpha_floor}, \ref{thm:block_cut}, and~\ref{thm:missing_thm2}, proving Theorem~\ref{thm:main} for all odd $n = 2k + 1 \ge 11$ reduces completely to establishing the following extremal theorem on a single $2$-connected, non-bipartite, $C_n$-free graph (formalized in Lean subtree \lean{R1.H3.R1.H2.R1.H3.R1.H3}, $167$ files: $64$ reductions and $103$ proofs, totaling $627{,}764$ lines).
+
+\begin{theorem}[Dominant Non-Bipartite Block Exclusion, Lean \lean{R1.H3.R1.H2.R1.H3.R1.H3}]\label{thm:odd_hbre}
+Let $n = 2k + 1 \ge 11$ be odd, and let $G$ be a $2$-connected, non-bipartite, $C_n$-free simple graph on $m$ vertices with $2n + 1 \le m \le 4n - 3$ and $\alpha(G) \le (3n - 1)/2$. Then
+\begin{equation}\label{eq:odd_hbre_target}
+  6\bigl(e(G) + k(4n - 3 - m)\bigr) < (4n - 3)(4n - 4).
+\end{equation}
+\end{theorem}
+
+\subsection{Why Odd-First Extraction Breaks the $C_{n+1}$ Even-Cycle Chimera}
+
+A natural first attempt to prove Theorem~\ref{thm:odd_hbre} is to mirror Section~\ref{sec:even} by extracting vertex-disjoint shortest cycles of arbitrary parity $> n$. However, unlike the even-$n$ setting, forbidding an odd cycle $C_n$ imposes \emph{zero} density constraint on bipartite edges inside an even cycle $C_{n+1}$! More precisely, we discovered an explicit \emph{even-cycle chimera}: taking $r = 3$ copies of $C_{n+1}$ with $e_{\mathrm{bad}}(C) = 0.25n^2$ wrong-parity edges and $e_{\mathrm{bip}}(C) = 1.45n^2$ bipartite edges (legal under the square-root singularity bound $e(C_i, C_j) \le \frac{1}{2}L^2(1 - 2\sqrt{\beta} + 2\beta) + O(L)$), paired with an independent remainder $R^*$ ($e(R^*) = 0$) sending $1.05n^2$ purely bipartite edges to $C_1 \cup C_2 \cup C_3$, achieves $e(G) = 2.75n^2 > \frac{8}{3}n^2$ while simultaneously evading both path-progression engines on $R^*$ (since $e(R^*) = 0$) and bipartite DFLY thresholds (since $e_{\mathrm{bip}}(G) = 2.50n^2$).
+
+Furthermore, on $m = 4n - 3$ vertices, the sharp extremal $2$-connected non-bipartite $C_n$-free family $G_{\mathrm{ext}}(n)$ --- formed by $K_{a,b}$ on $3n - 1$ vertices with one $A$-vertex split into $\{u_1, u_2\}$ and joined to an $(n - 3)$-vertex odd gadget of $k - 2$ chained $K_{2,2}$'s terminating in $K_4 - e$ (compare also the Tur\'an numbers of odd cycles~\cite{FurediGunderson2015}) --- has $\alpha = 2n - 2$ and
+\[
+  E_{\mathrm{ext}}(n) = \left\lfloor \frac{(3n - 1)^2}{4} \right\rfloor + (2n - 5).
+\]
+At $n = 9$, $E_{\mathrm{ext}}(9) = 182 > 176 = E_{\mathrm{need}}(9)$ (forcing $\alpha \le 13$ in Section~\ref{subsec:n9}), whereas at $n = 11$, $E_{\mathrm{ext}}(11) = 273 < 274 = E_{\mathrm{need}}(11)$ holds by a single edge, and tightening $\alpha(G) \le (3n - 1)/2$ (Theorem~\ref{thm:alpha_floor}) opens substantial headroom for all $n \ge 11$.
+
+The decisive architectural breakthrough is \textbf{Odd-First \textsc{H-BRE}}: instead of extracting arbitrary cycles $> n$, we greedily extract a maximal collection of vertex-disjoint shortest \emph{odd} cycles $O_1, \dots, O_{r_o}$ of lengths $n + 2 \le L_1 \le \dots \le L_{r_o}$ in~$G$. Since $L_i \ge n + 2$ and $m \le 4n - 3$, necessarily
+\[
+  r_o \in \{0, 1, 2, 3\},
+\]
+and the induced remainder $S' := G\bigl[V(G) \setminus \bigcup_{i=1}^{r_o} V(O_i)\bigr]$ of order $V := m - \sum_{i=1}^{r_o} L_i$ is \textbf{$C_{\ge n}$-odd-free}!
+
+\subsection{Core Analytic Engines of Odd-First \textsc{H-BRE}}
+
+Because every extracted cycle $O_i$ is \emph{odd} of length $L_i = n + d_i$ with $d_i \ge 2$ even (so $O_i$ supplies paths of \emph{both} parities between any two of its vertices!), the $C_{n+1}$ chimera vanishes completely and four sharp deterministic bounds govern every $r_o \in \{0, 1, 2, 3\}$:
+
+\begin{proposition}[Universal Odd-Cycle Neighborhood and Cross-Cycle Bounds]\label{prop:odd_cycle_bounds}
+Let $O_1, \dots, O_{r_o}$ be greedily extracted vertex-disjoint shortest odd cycles of lengths $L_i = n + d_i$ ($d_i \ge 2$ even, $d_1 \le \dots \le d_{r_o}$) in a $C_n$-free graph~$G$.
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Universal odd-cycle degree bound)} For every vertex $v \in V(G)$, any two neighbors of $v$ on $O_i$ at even cyclic distance $a \in \{4, 6, \dots, d_i + 2\} \pmod{L_i}$ (or odd distance $L_i - a$) close via the complementary arc of $O_i$ into an odd cycle of length $L_i - a + 2 \in [n, L_i - 2]$, which is forbidden by $C_n$-freeness and greedy minimality of $O_i$. Consequently, at most one vertex of $S'$ exceeds the sharp odd-cycle degree cap $\alpha_{L1+}(L_i, d_i)$, and every vertex satisfies sharp $d_i$-dependent cyclic packing bounds on $\Z_{L_i}$.
+  \item \emph{(Equal-length and unequal-length $2$-row cross-cycle bounds)} For any $1 \le i < j \le r_o$, the two-row strip method on $\Z_{L_i} \times \Z_{L_j}$ bounds $e_G(O_i, O_j)$ strictly below $\frac{9}{(d_i + 5)^2} L_i L_j + O(d_i L_j)$ when all lengths in $[n, L_i - 1]$ are forbidden, and via exact parity-separated cyclic difference sets when only odd lengths in $[n, L_i - 2]$ are forbidden.
+  \item \emph{(Voss--Zuluaga peeling on $S'$)} Because $S'$ is $C_{\ge n}$-odd-free, every $2$-connected non-bipartite block $B \subseteq S'$ of order $|B| \ge n$ satisfies $\delta(B) \le k$ by Theorem~\ref{thm:classical_backbone}(4).
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[\textsc{CaseA} Structural Dichotomy on the $C_{\ge n}$-Odd-Free Remainder $S'$]\label{thm:caseA_dichotomy}
+Let $S'$ be any $C_{\ge n}$-odd-free graph on $V$ vertices with $\alpha(S') \le (3n - 1)/2$. Then either:
+\begin{enumerate}[leftmargin=2em]
+  \item $V \le 2k$ and $e(S') \le k V$ (in fact $e(S') \le \binom{V}{2} \le kV$); or
+  \item $V \ge 2k$, and one of two exhaustive structural alternatives holds:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Subcase~A (Clean / Williamson--Brandt--Voss--Zuluaga):} Every $2$-connected bipartite block arising under Voss--Zuluaga peeling and block-cut decomposition avoids a $t_{\mathrm{stop}}$-Asymmetric-DFLY core. Then either $e(S') \le \mathrm{FA}_{\mathrm{clean}}[V]$ (all non-bipartite blocks bounded by $\lfloor (m - 1)^2 / 4 \rfloor + 1$ and Voss--Zuluaga $+k$ peeling), or the recursion halts at a $2$-connected non-bipartite $C_{\ge n}$-free witness $H^* \subseteq S'$ of order $m_b \le m_{\mathrm{bk}}$ with $e(H^*) > \lfloor (m_b - 1)^2 / 4 \rfloor + 1$. Iteratively peeling vertices of degree $\le \lfloor (s + 1)/2 \rfloor$ from $H^*$ produces a panconnected Williamson core $K_t \subseteq H^*$ ($3 \le t \le n - 1$, Theorem~\ref{thm:williamson_dfly}(1)) whose pairwise paths of all lengths in $[2, t - 1]$ sharply crush $e_G(K_t, O_1)$ via capped-weight edge deletion!
+    \item \textbf{Subcase~B (Asymmetric / Sub-Threshold DFLY Core):} $S'$ contains a bipanconnected bipartite core $H^* = (A^*, B^*)$ (Theorem~\ref{thm:williamson_dfly}(2)). Because $H^*$ supplies simple paths of \emph{every} valid length between any two of its vertices, coupling $H^*$ to $O_1$ forbids long arithmetic progressions of cycle lengths modulo $L_1$, collapsing the joint sum $e(S') + e_G(S', O_1)$ directly below the threshold~\eqref{eq:odd_hbre_target}.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Purely Algebraic Tail ($n \ge 501$) and Compact Finite Regime ($11 \le n \le 499$)}
+
+Our Lean~4 formalization splits Theorem~\ref{thm:odd_hbre} cleanly at the purely algebraic closed-form threshold \textbf{$n_{\mathrm{alg}} = 501$} (\lean{R1.H3.R1.H2.R1.H3.R1.H3.R1}) --- improving by more than $2.5\times$ over earlier deterministic peel-spline bounds ($n_0 = 1{,}151$--$1{,}309$) and eliminating all probabilistic arguments completely:
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Case $r_o = 0$ ($G$ is $C_{\ge n}$-odd-free):} Proved uniformly by two self-contained modules: (i) no $(k + 1)$-AsymDFLY bipartite core can exist inside a $2$-connected non-bipartite $C_{\ge n}$-odd-free graph; and (ii) Voss--Zuluaga peeling (Theorem~\ref{thm:classical_backbone}(4)) plus block-cut decomposition yields $e(G) \le k(m - 1) + 6k$, immediately satisfying~\eqref{eq:odd_hbre_target} in ten lines of integer arithmetic.
+
+  \item \textbf{Purely algebraic tail $n \ge 501$ (\lean{R1.H3.R1.H2.R1.H3.R1.H3.R1.H1}, $28$ files, $106{,}080$ lines):}
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{$r_o = 1$ ($O_1$ of length $L_1 \ge n + 2$):} Split into three disjoint length regimes --- Regime~\textsc{1A} ($L_1 \ge n + 52$), Regime~\textsc{1B} ($n + 14 \le L_1 \le n + 50$), and Regime~\textsc{1C} ($n + 2 \le L_1 \le n + 12$) --- with Regime~\textsc{1C} closed by Theorem~\ref{thm:caseA_dichotomy} (Subcase~A and Subcase~B) in closed-form polynomial inequalities (\lean{TestAlgPolys}).
+    \item \emph{$r_o = 2$ ($O_1, O_2$ with $n + 2 \le L_1 \le L_2$):} Split into Regime~\textsc{2A} ($L_2 \ge n + 14$) and Regime~\textsc{2B} ($n + 2 \le L_1 \le L_2 \le n + 12$), closed via Theorem~\ref{thm:caseA_dichotomy} and $2$-row odd cross-cycle bounds.
+    \item \emph{$r_o = 3$ ($O_1, O_2, O_3$ with $n + 2 \le L_1 \le L_2 \le L_3$):} Since $|O_1| + |O_2| + |O_3| \ge 3n + 6$, the remainder $S'$ has order $V \le n - 9$, closing directly via closed-form intra-cycle, cross-cycle, and trivial remainder bounds.
+  \end{itemize}
+
+  \item \textbf{Compact finite odd regime $11 \le n \le 499$ (\lean{R1.H3.R1.H2.R1.H3.R1.H3.R1.H2}, $138$ files, $521{,}635$ lines):} Covers all $245$ odd integers in $[11, 499]$ with zero skipped orders. Even inside this finite regime, the purely algebraic engines extend far lower:
+  \begin{itemize}[leftmargin=1.5em]
+    \item For $r_o = 1$: the purely algebraic engine closes all odd $n \ge 161$ ($170$ orders, using sliding-window \textsc{SubthreshDFLY}), leaving only the $75$ odd orders $11 \le n \le 159$ for exact integer kernel reflection.
+    \item For $r_o = 2$: the purely algebraic engine closes all odd $n \ge 261$ ($120$ orders), leaving only the $125$ odd orders $11 \le n \le 259$ for exact integer kernel reflection.
+    \item For $r_o = 3$: closed across $11 \le n \le 499$ via exact integer verification of the cyclic intra- and cross-cycle bounds.
+  \end{itemize}
+\end{enumerate}
+
+In particular, Theorem~\ref{thm:odd_hbre} at $n = 11$ yields the previously open exact Ramsey number $R(C_{11}; 3) = 41$, and together with Sections~\ref{sec:small_odd}--\ref{sec:odd_bip} completes the unconditional proof of Theorem~\ref{thm:main} for all $n \ge 4$.

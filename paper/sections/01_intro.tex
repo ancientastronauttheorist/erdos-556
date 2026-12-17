@@ -1,0 +1,118 @@
+\section{Introduction}\label{sec:intro}
+
+For a graph $H$ and an integer $k \ge 2$, the $k$-color Ramsey number $R(H; k)$ is the least positive integer $N$ such that every $k$-edge-coloring of the complete graph $K_N$ contains a monochromatic subgraph isomorphic to~$H$. Writing $C_n$ for the cycle on $n$ vertices, the study of $R(C_n; k)$ began with Bondy and Erd\H{o}s~\cite{BondyErdos1973}, Rosta~\cite{Rosta1973}, and Faudree and Schelp~\cite{FaudreeSchelp1974}, who determined $R(C_n; 2)$ completely: in particular, $R(C_n; 2) = 2n - 1$ for all odd $n \ge 5$, while $R(C_n; 2) = \frac{3}{2}n - 1$ for all even $n \ge 6$ and $R(C_4; 2) = 6$.
+
+For $k \ge 3$ colors and odd $n \ge 5$, a classic recursive blow-up construction gives the lower bound
+\[
+  R(C_n; k) \ge 2^{k-1}(n - 1) + 1.
+\]
+Specifically, for $k = 3$ colors, partitioning $4n - 4$ vertices into four cliques $A_1, A_2, A_3, A_4$ of size $n - 1$, coloring each $K[A_i]$ in color~$1$, coloring the bipartite pairs $(A_1, A_2)$ and $(A_3, A_4)$ in color~$2$, and coloring $(A_1 \cup A_2, A_3 \cup A_4)$ in color~$3$ yields a $3$-edge-coloring of $K_{4n-4}$ in which color~$1$ has components of size $n - 1$ while colors~$2$ and~$3$ are bipartite; hence no monochromatic odd cycle $C_n$ occurs. Bondy and Erd\H{o}s~\cite{BondyErdos1973} conjectured that this lower bound is exact for all odd $n \ge 5$, and in particular that
+\[
+  R(C_n; 3) = 4n - 3 \qquad \text{for every odd } n \ge 5,
+\]
+with Erd\H{o}s Problem~556 asking to establish the uniform upper bound $R(C_n; 3) \le 4n - 3$ for all $n \ge 4$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+For every integer $n \ge 4$, every $3$-edge-coloring of the complete graph $K_{4n-3}$ contains a monochromatic cycle $C_n$; that is,
+\[
+  R(C_n; 3) \le 4n - 3 \qquad \forall\, n \ge 4.
+\]
+In particular, combined with the classical $4K_{n-1}$ lower bound, the $3$-color Bondy--Erd\H{o}s conjecture holds unconditionally for all odd $n \ge 5$:
+\[
+  R(C_n; 3) = 4n - 3 \qquad \forall\, \text{odd } n \ge 5.
+\]
+\end{theorem}
+
+\subsection{Historical Context and the Regularity-Lemma Barrier}
+
+Prior to this work, progress on $R(C_n; 3)$ fell into two disconnected regimes separated by an astronomical gap:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Small orders ($n \le 8$).} Exact values were established individually: $R(C_4; 3) = 11 \le 13$, $R(C_5; 3) = 17$ (Yang and Rowlinson~\cite{YangRowlinson1993}), $R(C_6; 3) = 12 \le 21$, $R(C_7; 3) = 25$ (Faudree, Schelten, and Schiermeyer~\cite{FaudreeScheltenSchiermeyer2003}), and $R(C_8; 3) = 16 \le 29$ (Sun and Yang~\cite{SunYang2011}). Even the very next odd cases $R(C_9; 3) = 33$ and $R(C_{11}; 3) = 41$ remained open in the peer-reviewed literature.
+  \item \textbf{Asymptotic and sufficiently large $n \ge n_0$.} {\L}uczak~\cite{Luczak1999} introduced the connected-matching method via Szemer\'edi's Regularity Lemma to prove $R(C_n; 3) \le (4 + o(1))n$. Building on this framework, Kohayakawa, Simonovits, and Skokan~\cite{KohayakawaSimonovitsSkokan2005} proved $R(C_n; 3) = 4n - 3$ for sufficiently large odd $n \ge n_0$, Benevides and Skokan~\cite{BenevidesSkokan2009} proved $R(C_n; 3) = 2n$ for sufficiently large even $n \ge n_0$, and Jenssen and Skokan~\cite{JenssenSkokan2021} resolved the $k$-color Bondy--Erd\H{o}s conjecture for fixed $k$ and sufficiently large odd $n \ge n_0(k)$ via regularity and nonlinear optimization.
+\end{enumerate}
+
+Because every asymptotic proof relies on Szemer\'edi's Regularity Lemma (and blow-up/stability machinery), the implied threshold $n_0$ is tower-type in the regularity parameters, rendering it impossible to bridge down to small $n$ by finite verification. Eliminating $n_0$ therefore requires an entirely new, \emph{regularity-free} proof architecture whose asymptotic tail holds cleanly at concrete, moderate integers ($m_{\mathrm{alg}} = 555$ for even $n = 2m$, and $n_{\mathrm{alg}} = 501$ for odd $n$) small enough to close the remaining finite interval inside a formal proof assistant with zero floating-point arithmetic and zero unverified external computations.
+
+\subsection{Overview of the Regularity-Free Proof Architecture}
+
+Theorem~\ref{thm:main} is proved by combining five previously mechanized small-order Lean~4 files for $n \in \{4, 6, 8\}$ (see Section~\ref{sec:lean_audit}) with four completely self-contained, regularity-free branches covering every remaining integer $n \ge 4$:
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Small odd orders $n \in \{5, 7, 9\}$ (Section~\ref{sec:small_odd}).} We give elementary structural proofs of $R(C_5; 3) \le 17$ (via a Class~$16'$ base extraction) and $R(C_7; 3) \le 25$ (via $6$-core bipartiteness and $5$-core elimination), and a completely thesis-free proof of the first previously open odd order $R(C_9; 3) \le 33$ via the independence floor $\alpha(c_i) \le 13$, the Odd-Ear Parity Miracle, and a four-way greedy minimal-odd-cycle split (avoiding any reliance on unpublished thesis results such as Brandt--Faudree--Goddard Theorem~1.7).
+
+  \item \textbf{All even orders $n = 2m \ge 10$ via Bipartite \textsc{H-BRE} (Section~\ref{sec:even}).} Partitioning $K_{8m-3}$ into $(4m-1, 4m-2)$ forces a monochromatic bipartite subgraph $B \subseteq K_{4m-1, 4m-2}$ with $3e(B) \ge (4m-1)(4m-2)$. We first give a self-contained non-inductive proof of the diagonal bipartite Ramsey bound $\br(C_{2m}, C_{2m}) \le 2m$ (recovering Yan--Peng~\cite{YanPeng2024} without induction), forbidding empty $K_{2m, 2m}$ in~$B$. After eliminating $C_{\ge 2m}$-free graphs ($r = 0$) via block-cut centroids and Jackson's extremal bound~\cite{Jackson1985}, and long-gap graphs ($d \ge 8$) via greedy cycle extraction, the core regime $1 \le d \le 7$ is demolished by five analytic engines: a self-contained proof of bipartite Gao--Huo--Liu--Ma~\cite{GaoHuoLiuMa2022,LiuMa2018} for all $k \ge 1$; a two-row strip $O(L)$ cross-cycle bound; a Top-2 weighted $3$-connected core lemma with exact single-cycle exception cancellation; discontinuous Kneser $S \neq T$ difference-set jumps on $\Z_L$; and exact 4/6-path chord-kill plus Book-of-Stars classification at $m = 5$. Pure closed-form integer algebra closes all $m \ge 555$, and four finite bands close $5 \le m \le 554$ inside Lean~4.
+
+  \item \textbf{Odd orders $n = 2k + 1 \ge 11$, Part I: Independence floor and dominant bipartite blocks (Section~\ref{sec:odd_bip}).} We prove the Universal Sharp Independence Floor $\alpha(c_i) \le (3n-1)/2$ via the $2$-color circumference Ramsey bound on $K_{3k+1}$ and a self-contained Woodall/bipartite path-hopping criterion (\textsc{hop\_spanning\_ok}). A peel-free block-cut decomposition using Brandt~\cite{Brandt1997} and Kopylov~\cite{Kopylov1977} then forces a unique dominant $2$-connected block of order $\ge 2n+1$ in the densest color class. When this block is bipartite, we close all odd $n \ge 11$ unconditionally (Missing Theorem~2) via exact window inequalities $(a-k)(b-k) \ge \frac{11}{3}k^2 + \frac{1}{3}k$, the 4-Line Jewel, Bipartite Absorption, and a Unified Structure Theorem producing $d$-cleanly bipartite-structured colorings ($d \in \{1, 2\}$) with zero structural assumptions on the opposite side.
+
+  \item \textbf{Odd orders $n = 2k + 1 \ge 11$, Part II: Dominant non-bipartite blocks via Odd-First \textsc{H-BRE} (Section~\ref{sec:odd_nonbip}).} Extracting arbitrary shortest cycles $> n$ fails due to an explicit $C_{n+1}$ even-cycle chimera. Switching to greedy extraction of $r_o \in \{0, 1, 2, 3\}$ vertex-disjoint shortest \emph{odd} cycles $O_1, \dots, O_{r_o}$ of lengths $n + 2 \le L_1 \le \dots \le L_{r_o}$ leaves a $C_{\ge n}$-odd-free remainder $S'$, governed by a sharp \textsc{CaseA} dichotomy between a Williamson--Voss--Zuluaga--Brandt panconnected core (Subcase~A) and an Asymmetric/Sub-Threshold DFLY bipanconnected core (Subcase~B). This completely eliminates probabilistic subsampling, drives the closed-form algebraic tail down to $n_{\mathrm{alg}} = 501$ (and down to $161$ for $r_o=1$ and $261$ for $r_o=2$), and closes the compact finite range $11 \le n \le 499$ ($245$ odd orders, including $R(C_{11}; 3) = 41$) by exact integer reflection inside Lean~4.
+\end{enumerate}
+
+Table~\ref{tab:master_coverage} summarizes the complete partition of $n \ge 4$ together with exact Lean~4 formalization metrics measured directly from the verified artifact.
+
+\begin{table}[ht]
+\centering
+\caption{Complete unconditional coverage of Theorem~\ref{thm:main} for all $n \ge 4$, with exact Lean~4 formalization statistics for the $676$ new files ($232$ reductions, $444$ leaf proofs).}
+\label{tab:master_coverage}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrrr@{}}
+\toprule
+Range & Key Theorem / Engine & Tail Threshold & Lean Subtree Prefix & Red. & Prf. & Lines \\
+\midrule
+$n \in \{4,6,8\}$ & Base even orders & Finite & \texttt{R1.H1}, \texttt{R1.H2.R1(.H3)} & \multicolumn{3}{c}{(5 base modules)} \\
+$n = 5$ & Class $16'$ elimination & Finite & \texttt{R1.H2.R1.H1} & 1 & 4 & 22{,}475 \\
+$n = 7$ & $6$-core bipartiteness, $5$-core & Finite & \texttt{R1.H2.R1.H2} & 1 & 4 & 23{,}758 \\
+Even $n \ge 10$ & Bipartite \textsc{H-BRE} + BipGHLM & $m_{\mathrm{alg}} = 555$ & \texttt{R1.H3.R1.H1} & 153 & 310 & 1{,}243{,}039 \\
+Odd $n = 9$ & $\alpha \le 13$ + Odd-Ear Parity & Finite & \texttt{R1.H3.R1.H2.R1.H1} & 6 & 13 & 90{,}550 \\
+Odd $n \ge 11$ & $\alpha \le \frac{3n-1}{2}$ + Thm~2 + Odd \textsc{H-BRE} & $n_{\mathrm{alg}} = 501$ & \texttt{R1.H3.R1.H2.R1.H\{2,3\}} & 71 & 113 & 686{,}725 \\
+\midrule
+\textbf{Total (new)} & \textbf{All open cases ($0$ open leaves)} & \textbf{Zero gaps} & \textbf{676 files (119.74 MiB)} & \textbf{232} & \textbf{444} & \textbf{2{,}066{,}547} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  scale=0.92, transform shape,
+  box/.style={rectangle, draw=blue!55!black, fill=blue!4, rounded corners=3pt, align=center, font=\footnotesize, inner sep=4pt, minimum width=2.5cm},
+  leaf/.style={rectangle, draw=green!45!black, fill=green!5, rounded corners=3pt, align=center, font=\scriptsize, inner sep=3.5pt},
+  arr/.style={-{Stealth[length=4pt]}, semithick, draw=black!70}
+]
+  \node[box, fill=blue!10, font=\footnotesize\bfseries] (root) at (0,0) {$R(C_n;3) \le 4n-3$ ($\forall\, n \ge 4$)};
+
+  \node[leaf] (small) at (-5.2,-1.5) {$n \in \{4,6,8\}$\\(5 base modules)};
+  \node[leaf] (n57)   at (-2.3,-1.5) {$n \in \{5,7\}$\\Class $16'$ \& $5$-core\\(10 files)};
+  \node[box]  (even)  at ( 1.4,-1.5) {Even $n=2m \ge 10$\\Bipartite \textsc{H-BRE}\\(463 files)};
+  \node[box]  (odd)   at ( 5.3,-1.5) {Odd $n \ge 9$\\(203 files)};
+
+  \draw[arr] (root) -- (small);
+  \draw[arr] (root) -- (n57);
+  \draw[arr] (root) -- (even);
+  \draw[arr] (root) -- (odd);
+
+  \node[leaf] (e1) at (-0.6,-3.2) {$\br(C_{2m},C_{2m})\le 2m$\\$r=0$ \& $d\ge 8$\\(10 files)};
+  \node[leaf] (e2) at ( 2.2,-3.2) {$1 \le d \le 7$: BipGHLM,\\2-Row, Top-2, Kneser\\Tail $m\ge 555$ / Fin.\ $5..554$};
+
+  \draw[arr] (even) -- (e1);
+  \draw[arr] (even) -- (e2);
+
+  \node[leaf] (o9)  at ( 4.1,-3.2) {$n=9$ ($K_{33}$)\\$\alpha\le 13$, Odd-Ear\\(19 files)};
+  \node[box]  (o11) at ( 6.7,-3.2) {Odd $n \ge 11$\\$\alpha \le \frac{3n-1}{2}$ + Block-Cut};
+
+  \draw[arr] (odd) -- (o9);
+  \draw[arr] (odd) -- (o11);
+
+  \node[leaf] (obip) at ( 4.7,-4.9) {Dom.\ Bipartite Block\\Missing Thm~2\\(10 files)};
+  \node[leaf] (onb)  at ( 7.7,-4.9) {Dom.\ Non-Bipartite\\Odd-First \textsc{H-BRE}\\Tail $n\ge 501$ / Fin.\ $11..499$};
+
+  \draw[arr] (o11) -- (obip);
+  \draw[arr] (o11) -- (onb);
+\end{tikzpicture}
+\caption{Global regularity-free reduction architecture of Theorem~\ref{thm:main} across all $681$ Lean~4 modules ($5$ base-order modules + $676$ new verified files).}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Role of Formal Verification}
+
+In a regularity-free proof that bridges asymptotic algebraic bounds all the way down to $n = 5$, subtle off-by-one errors in extremal formulas (such as Kopylov's bound or cut-vertex loop limits) and case-analysis omissions are notoriously difficult to rule out by human refereeing alone. Throughout this project, hostile red-team auditing caught and permanently eliminated every such defect before full mechanization, and the final proof of every lemma, reduction, and finite integer sweep was verified directly by the Lean~4 kernel (\texttt{v4.33.1}) using only Lean's standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). In particular, no external C code, SAT solver output, or floating-point arithmetic is trusted in the final proof: all finite-regime bounds on $5 \le m \le 554$ and $11 \le n \le 499$ are proved internally in exact integer arithmetic inside Lean~4.

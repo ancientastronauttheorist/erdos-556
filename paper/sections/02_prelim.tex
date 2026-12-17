@@ -1,0 +1,119 @@
+\section{Preliminaries and the Self-Contained Extremal Backbone}\label{sec:prelim}
+
+\subsection{Notation and Conventions}
+
+All graphs considered in this paper are finite, simple, and undirected. For a graph $G = (V, E)$, we write $|G| = |V(G)|$ for its order, $e(G) = |E(G)|$ for its size, $\delta(G)$ for its minimum degree, $\alpha(G)$ for its independence number, and $N_G(v)$ (resp.\ $d_G(v) = |N_G(v)|$) for the neighborhood (resp.\ degree) of $v \in V(G)$. For $S \subseteq V(G)$, we write $G[S]$ for the induced subgraph on $S$, $N_S(v) := N_G(v) \cap S$, and $d_S(v) := |N_S(v)|$; for disjoint $A, B \subseteq V(G)$, $e_G(A, B)$ denotes the number of edges of $G$ with one endpoint in $A$ and one in $B$. We write $H \sqsubseteq G$ to indicate that $G$ contains a subgraph isomorphic to~$H$, and $C_n$ (resp.\ $P_r$) for the cycle (resp.\ path) on $n$ (resp.\ $r$) vertices; the length of a path $P_r$ is $r - 1$.
+
+A graph is \emph{$C_{\ge L}$-free} (resp.\ \emph{$C_{\ge L}$-odd-free}) if it contains no cycle (resp.\ no odd cycle) of length at least~$L$. A \emph{block} of $G$ is a maximal connected subgraph without a cut vertex (hence either an isolated vertex, a bridge $K_2$, or a $2$-connected subgraph). In a $3$-edge-coloring $(c_0, c_1, c_2)$ of $K_N$, we often refer to the three color classes as Red, Blue, and Green ($R, B, G$) and write $N_R(v), d_R(v, S), E_R(A, B)$, etc. In a bipartite graph $B = (A, Y)$, an \emph{empty $K_{s,t}$} is a pair of subsets $S \subseteq A, T \subseteq Y$ with $|S| = s, |T| = t$ and $e_B(S, T) = 0$.
+
+For cyclic index arithmetic on a cycle $C = (v_0, v_1, \dots, v_{L-1}, v_0)$, indices are taken in $\Z_L = \Z / L\Z$. For $S, T \subseteq \Z_L$, we write $S - T := \{s - t \bmod L : s \in S,\, t \in T\}$ and denote the stabilizer subgroup by $\Stab(A) := \{h \in \Z_L : A + h = A\}$. A subset $S \subseteq \Z_L$ is \emph{$F$-free} (for $F \subseteq \Z_L$) if $(S - S) \cap F = \emptyset$; in particular, $S$ is \emph{distance-$2$-free} if $(s + 2) \bmod L \notin S$ for all $s \in S$.
+
+\subsection{Classical Extremal Cycle Theorems Mechanized from Scratch}
+
+Every classical extremal graph-theoretic theorem used in our proof is proved completely from first principles inside Lean~4 (zero external axioms). We record here the exact forms needed in Sections~\ref{sec:even}--\ref{sec:odd_nonbip}.
+
+\begin{theorem}[Classical Cycle Backbone: Dirac~\cite{Dirac1952}, Bondy~\cite{Bondy1971}, Voss--Zuluaga~\cite{VossZuluaga1977}]\label{thm:classical_backbone}
+Let $G$ be a simple graph on $m$ vertices.
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Dirac Hamiltonian)} If $m \ge 3$ and $\delta(G) \ge m/2$, then $G$ is Hamiltonian ($C_m \sqsubseteq G$).
+  \item \emph{(Dirac $2$-connected circumference)} If $G$ is $2$-connected, then $G$ contains a cycle of length at least $\min(m,\, 2\delta(G))$.
+  \item \emph{(Bondy non-bipartite predecessor)} If $G$ is non-bipartite with $m \ge 3$ and $\delta(G) \ge m/2$, then $G$ is pancyclic (in particular, $C_\ell \sqsubseteq G$ for every $3 \le \ell \le m$).
+  \item \emph{(Voss--Zuluaga peeling)} If $G$ is $2$-connected, non-bipartite, $m \ge n$ ($n = 2k + 1$ odd), and $C_{\ge n}$-odd-free, then $\delta(G) \le k = (n - 1)/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Kopylov~\cite{Kopylov1977} and Brandt~\cite{Brandt1997}]\label{thm:kopylov_brandt}
+Let $G$ be a $2$-connected graph on $m \ge n \ge 5$ vertices, with $k = \lfloor (n - 1)/2 \rfloor$.
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Kopylov)} If $G$ is $C_{\ge n}$-free (i.e.\ circumference $\le n - 1$), then
+  \[
+    e(G) \le \kop(m, n) := \max\!\left(\binom{n - 2}{2} + 2(m - n + 2),\; \binom{k}{2} + k(m - k)\right).
+  \]
+  \item \emph{(Brandt)} If $G$ is non-bipartite and $e(G) > \lfloor (m - 1)^2 / 4 \rfloor + 1$, then $G$ is weakly pancyclic with girth~$3$ (contains $C_\ell$ for every $3 \le \ell \le c(G)$). Consequently, if $G$ is $2$-connected, non-bipartite, and $C_n$-free, then
+  \[
+    e(G) \le \BK(m, n) := \max\!\left(\kop(m, n),\; \left\lfloor \frac{(m - 1)^2}{4} \right\rfloor + 1\right).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}\label{rem:kop_audit}
+Notice the exact Kopylov threshold $\binom{n-2}{2} + 2(m - n + 2)$ for circumference $c = n - 1$ (attained by $K_2 \vee (K_{n-3} \cup \overline{K_{m-n+1}})$, which has circumference $n - 1$ and $\binom{n-2}{2} + 2(m-n+2)$ edges). During formalization, an off-by-one discrepancy using $n - 3$ in place of $n - 2$ was caught at $(n, m) = (21, 22)$ (where $K_2 \vee (K_{17} \cup \overline{K_3})$ has $177 > 165$ edges), corrected universally, and re-verified throughout the Lean~4 formalization.
+\end{remark}
+
+\begin{theorem}[Jackson~\cite{Jackson1985}, Theorems 1 and 9]\label{thm:jackson}
+Let $B = (A, Y)$ be a bipartite graph with $|A| = a$ and $|Y| = b$.
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Bipartite circumference / Voss--Zuluaga)} If $B$ is $2$-connected with $a, b \ge m \ge 5$ and $\delta(B) \ge \lfloor (m + 3)/2 \rfloor$, then $B$ contains an even cycle $C_{2k}$ for some $k \ge m$.
+  \item \emph{(Bipartite Erd\H{o}s--Gallai bound $g_{\mathrm{EG}}$, cf.~\cite{ErdosGallai1959})} If $B$ is $C_{\ge 2m}$-free ($m \ge 5$), then $e(B) \le g_{\mathrm{EG}}(a, b; m)$, where the explicit piecewise-linear bound $g_{\mathrm{EG}}$ satisfies $g_{\mathrm{EG}}(a, b; m) \le (m - 1)(a + b - m + 1)$ for $a, b \ge m - 1$, and $g_{\mathrm{EG}}(a, b; m) = ab$ whenever $\min(a, b) \le m - 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Williamson~\cite{Williamson1977} and Asymmetric DFLY~\cite{DuFaudreeLehelYoshimoto2018}]\label{thm:williamson_dfly}
+\leavevmode
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Williamson panconnectivity)} Every graph $K$ on $t \ge 4$ vertices with $\delta(K) \ge (t + 2)/2$ is panconnected: between every pair of distinct vertices $u, v \in V(K)$ and every length $\ell \in [2, t - 1]$, $K$ contains a simple $(u, v)$-path of length~$\ell$.
+  \item \emph{(Bipanconnected bipartite core --- Asymmetric DFLY)} Let $H = (A, B)$ be a bipartite graph with $|A| = a$, $|B| = b$, and $\min(a, b) \ge t \ge 3$ such that $d_H(x) \ge \frac{b}{2} + 1$ for all $x \in A$ and $d_H(y) \ge \frac{a}{2} + 1$ for all $y \in B$. Then $H$ is bipanconnected: every pair of vertices $u, v \in V(H)$ is joined by simple paths of every valid parity length up to $2\min(a, b) - 2$ (for same-side pairs) or $2\min(a, b) - 1$ (for opposite-side pairs).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Woodall's Hopping Lemma and the Spanning $X$-Path Criterion}
+
+A central workhorse across both the universal independence floor (Section~\ref{sec:odd_bip}), the $n = 9$ proof (Section~\ref{sec:small_odd}), and Missing Theorem~2 (Section~\ref{sec:odd_bip}) is a self-contained bipartite path-hopping lemma derived directly from Woodall's hopping technique~\cite{Woodall1973}. Because this criterion is remarkably clean and used repeatedly throughout the proof, we include its complete proof here.
+
+\begin{lemma}[Woodall Hopping Lemma and Predecessor Independence]\label{lem:woodall_hopping}
+Let $G$ be a non-Hamiltonian graph on $V(C) \sqcup \{z\}$, where $C = (v_0, v_1, \dots, v_{m-1}, v_0)$ is a cycle ($m \ge 3$). Write $v^+, v^-$ for the successor and predecessor of $v$ along $C$. Define inductively:
+\[
+  Y_0 := \emptyset, \qquad
+  X_j := N_G(Y_{j-1} \cup \{z\}) \cap V(C), \qquad
+  Y_j := \{v \in V(C) : v^-, v^+ \in X_j\} \quad (j \ge 1),
+\]
+and set $X_\infty := \bigcup_{j \ge 1} X_j$, $Y_\infty := \bigcup_{j \ge 1} Y_j$. Then:
+\begin{enumerate}[leftmargin=2em]
+  \item $X_\infty$ contains no two consecutive vertices of $C$, and $X_\infty \cap Y_\infty = \emptyset$.
+  \item \emph{(Predecessor Independence)} If $a, b \in V(C)$ are distinct with $a^+, b^+ \in X_\infty$, then $ab \notin E(G)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove by induction on $j \ge 1$ the two invariants:
+\begin{itemize}[leftmargin=2em]
+  \item $\cP_a(j)$: No Hamiltonian path $P$ of $V(C)$ has both endpoints in $X_j$ while retaining both cycle edges $y^-y, yy^+$ of every $y \in Y_{j-1}$.
+  \item $\cP_b(j)$: $X_j$ contains no two consecutive vertices of $C$ (hence $X_j \cap Y_j = \emptyset$).
+\end{itemize}
+For $j = 1$, $Y_0 = \emptyset$ and $X_1 = N_G(z) \cap V(C)$. Any Hamiltonian path of $V(C)$ with both endpoints in $X_1$ closes via $z$ to a Hamiltonian cycle of $G$, proving $\cP_a(1)$; if $v, v^+ \in X_1$, then $C \setminus \{vv^+\}$ violates $\cP_a(1)$, giving $\cP_b(1)$.
+
+For $j \ge 2$, assume $\cP_a(j - 1)$ and $\cP_b(j - 1)$. Suppose $P$ is a Hamiltonian path of $V(C)$ with endpoints $a, b \in X_j$ retaining both cycle edges of every vertex in $Y_{j-1}$. By $\cP_a(j - 1)$, at least one endpoint lies in $X_j \setminus X_{j-1}$, say $a$. Pick $y \in Y_{j-1} \setminus Y_{j-2}$ with $ay \in E(G)$, and let $w \in \{y^-, y^+\} \subseteq X_{j-1}$ be the neighbor of $y$ closer to $a$ along $P$. Deleting $wy$ and adding $ay$ reverses the subpath $[a, w]$ to yield a Hamiltonian path $P'$ with endpoints $w \in X_{j-1}$ and $b$. Since $y \notin Y_{j-2}$ and $w \in X_{j-1}$ is disjoint from $Y_{j-2}$ by $\cP_b(j - 1)$, $P'$ retains both cycle edges of every vertex in $Y_{j-2}$. If $b \in X_{j-1}$, $P'$ contradicts $\cP_a(j - 1)$. If $b \in X_j \setminus X_{j-1}$, choose $y' \in Y_{j-1} \setminus Y_{j-2}$ with $by' \in E(G)$. If $y' = y$, deleting both $wy$ and $yw'$ (where $w' \in \{y^-, y^+\} \setminus \{w\}$) from $P$ and adding $ay, by$ gives a Hamiltonian path with endpoints $w, w' \in X_{j-1}$ preserving $Y_{j-2}$, contradicting $\cP_a(j-1)$. If $y' \neq y$, then $y' \neq w$ (as $X_{j-1} \cap Y_{j-1} = \emptyset$), so $y'$ retains both cycle edges in $P'$; reversing at $y'$ from $b$ yields endpoints $w, w' \in X_{j-1}$ preserving $Y_{j-2}$, again contradicting $\cP_a(j - 1)$. This proves $\cP_a(j)$.
+
+Next, we show $X_j \cap Y_{j-1} = \emptyset$. If $v \in X_j \cap Y_{j-1}$, then $v \in X_j \setminus X_{j-1}$ (as $X_{j-1} \cap Y_{j-1} = \emptyset$), so pick $y \in Y_{j-1} \setminus Y_{j-2}$ with $vy \in E(G)$. Necessarily $v \notin Y_{j-2}$ (else $y \in N_G(v) \subseteq X_{j-1}$), so $v \in Y_{j-1} \setminus Y_{j-2}$ and $v^- \in X_{j-1}$. The path $P := C \setminus \{v^- v\}$ has endpoints $v^- \in X_{j-1}$ and $v$, preserving all cycle edges of $Y_{j-2}$ and of $y$; reversing at $y$ from $v$ contradicts $\cP_a(j - 1)$. Now if $v, v^+ \in X_j$, neither lies in $Y_{j-1}$, so $C \setminus \{vv^+\}$ violates $\cP_a(j)$, proving $\cP_b(j)$ and Part~(1).
+
+For Part~(2), suppose $a, b \in V(C)$ are distinct with $a^+, b^+ \in X_j$ and $ab \in E(G)$. Since $X_j \cap Y_{j-1} = \emptyset$, we have $a^+, b^+ \notin Y_{j-1}$, and also $a, b \notin Y_{j-1}$ (else $a \in Y_{j-1} \implies b \in N_G(a) \subseteq X_j$, giving consecutive $b, b^+ \in X_j$). Deleting $aa^+, bb^+$ from $C$ and adding $ab$ gives a Hamiltonian path with endpoints $a^+, b^+ \in X_j$ preserving $Y_{j-1}$, contradicting $\cP_a(j)$.
+\end{proof}
+
+\begin{lemma}[Bipartite Path Hopping and Spanning $X$-Path Criterion (\lean{hop\_spanning\_ok})]\label{lem:hop_spanning}
+Let $F = (X, W)$ be a bipartite graph, let $x_1, x_r \in X$ be distinct, let $P = (x_1, w_1, x_2, \dots, w_{r-1}, x_r)$ be a longest $(x_1, x_r)$-path in $F$, and let $z \in X \setminus V(P)$. Set $W_{\mathrm{in}} := \{w_1, \dots, w_{r-1}\}$ and $W_{\mathrm{out}} := W \setminus W_{\mathrm{in}}$. Define inductively:
+\[
+  X_0 := \{z\}, \qquad
+  Y_j := N_F(X_{j-1}) \cap W_{\mathrm{in}}, \qquad
+  X_j := X_{j-1} \cup \{x_i \in \{x_2, \dots, x_{r-1}\} : w_{i-1}, w_i \in Y_j\},
+\]
+and set $Y := \bigcup_{j \ge 1} Y_j$ and $Y^- := \{x_i : w_i \in Y\} \subseteq \{x_1, \dots, x_{r-1}\}$.
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Disjoint external neighborhoods)} The sets $\{N_F(v) \cap W_{\mathrm{out}} : v \in \{z\} \cup Y^-\}$ are pairwise disjoint.
+  \item \emph{(Spanning $X$-Path Criterion)} Suppose $|X| = \nu \ge 2$, $|W| = w$, and $d_F(x) \ge d$ for every $x \in X$. Call the triple $(\nu, w, d)$ \emph{hop-spanning} if either
+  \[
+    \nu = 2 \;\text{ and }\; 2d - w \ge 1, \qquad\text{or}\qquad
+    \nu \ge 3,\;\; 2d - w \ge 2, \;\text{ and }\; (\nu - 1)(d - \nu + 2) > w - \nu + 2.
+  \]
+  If $(\nu, w, d)$ is hop-spanning, then $F$ is \emph{$X$-Hamilton-connected}: for every distinct $x', x'' \in X$, $F$ contains a simple $(x', x'')$-path covering all $\nu$ vertices of $X$. Moreover, if $(\nu_{\max}, w, d)$ is hop-spanning, then $(\nu, w, d)$ is hop-spanning for every $2 \le \nu \le \nu_{\max}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose distinct $u, v \in \{z\} \cup Y^-$ share a neighbor $w_0 \in W_{\mathrm{out}}$. Form an auxiliary graph $G^*$ on $V(P) \sqcup \{w^*, z\}$ from $F[V(P) \cup \{z\}]$ by adding a vertex $w^*$ adjacent only to $x_1, x_r$ and adding the single edge $e = uv$. Then $G^*$ is non-Hamiltonian: any Hamiltonian cycle has odd order $2r + 1$, traverses $x_1 - w^* - x_r$, and must use the unique non-bipartite edge $uv$; replacing $uv$ by $u - w_0 - v$ and deleting $w^*$ yields an $(x_1, x_r)$-path in $F$ on $V(P) \cup \{z, w_0\}$, contradicting maximality of $P$. Applying Lemma~\ref{lem:woodall_hopping} to $C = (x_1, w_1, \dots, x_r, w^*, x_1)$ and $z$ in $G^*$, induction gives $Y \subseteq X_\infty$ and $X_j \setminus \{z\} \subseteq Y_\infty$. If $u = z$ and $v = x_a \in Y^-$, then $x_a \in N_{G^*}(z) \subseteq X_1 \subseteq X_\infty$ while $x_a^+ = w_a \in Y \subseteq X_\infty$, contradicting Lemma~\ref{lem:woodall_hopping}(1). If $u = x_a, v = x_b \in Y^-$, then $x_a^+, x_b^+ \in X_\infty$ with $x_a x_b \in E(G^*)$, contradicting Lemma~\ref{lem:woodall_hopping}(2).
+
+(2) For $\nu = 2$, $2d - w \ge 1$ guarantees a common neighbor in $W$. For $\nu \ge 3$, $2d - w \ge 2$ gives an $(x', x'')$-path; let $P$ be a longest such path using $2 \le r \le \nu - 1$ vertices of $X$, and choose $z \in X \setminus V(P)$ with $s := |Y(z)| \in [0, r - 1]$. If $s = 0$, then $N_F(z) \subseteq W_{\mathrm{out}}$, so $|N_F(z) \cap N_F(x_i) \cap W_{\mathrm{out}}| \ge 2d - w \ge 2$ for $i \in \{1, 2\}$; picking distinct $u_1 \in N_F(z) \cap N_F(x_1) \cap W_{\mathrm{out}}$ and $u_2 \in N_F(z) \cap N_F(x_2) \cap W_{\mathrm{out}}$ and replacing $x_1 - w_1 - x_2$ with $x_1 - u_1 - z - u_2 - x_2$ lengthens $P$. If $1 \le s \le r - 1 \le \nu - 2$, Part~(1) yields
+\[
+  (d - s) + s(d - (r - 1)) \le |N_F(z) \cap W_{\mathrm{out}}| + \sum_{x \in Y^-} |N_F(x) \cap W_{\mathrm{out}}| \le |W_{\mathrm{out}}| = w - (r - 1).
+\]
+Setting $t := r - 1 \le \nu - 2$, the function $f(s, t) := (s + 1)d - s - w - (s - 1)t$ is non-increasing in $t$ (since $s \ge 1$), so $f(s, t) \ge f(s, \nu - 2)$. Because $s \mapsto f(s, \nu - 2)$ is affine on $[1, \nu - 2]$, its minimum occurs at $s = 1$ (giving $2d - w - 1 > 0$) or $s = \nu - 2$ (giving $(\nu - 1)(d - \nu + 2) - (w - \nu + 2) > 0$), contradiction. Finally, $Q(\nu) := (\nu - 1)(d - \nu + 2) - (w - \nu + 2) = -\nu^2 + (d + 4)\nu - (d + w + 4)$ is strictly concave in $\nu$ with $Q(3) = 2d - w - 1 > 0$, giving monotonicity for $3 \le \nu \le \nu_{\max}$.
+\end{proof}

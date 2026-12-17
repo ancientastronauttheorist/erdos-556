@@ -1,0 +1,119 @@
+\section{Odd Cycles $n = 2k + 1 \ge 11$, Part I: Independence Floor, Block-Cut Reduction, and Dominant Bipartite Blocks}\label{sec:odd_bip}
+
+We now turn to the tight case of Theorem~\ref{thm:main}: odd $n = 2k + 1 \ge 11$ ($k \ge 5$), where $N = 4n - 3 = 8k + 1$ and the densest color class $G = c_{i_0}$ of any $C_n$-free $3$-edge-coloring $(c_0, c_1, c_2)$ of $K_N$ satisfies
+\begin{equation}\label{eq:odd_eneed}
+  e(G) \ge E_{\mathrm{need}}(n) := \left\lceil \frac{1}{3}\binom{4n - 3}{2} \right\rceil = \left\lceil \frac{32k^2 + 4k}{3} \right\rceil.
+\end{equation}
+
+\subsection{Universal Sharp Independence Floor}
+
+While $R(C_n; 2) = 2n - 1$ immediately implies $\alpha(c_i) \le 2n - 2$, tightening this ceiling to $\frac{3n - 1}{2} = 3k + 1$ across all odd $n \ge 11$ is the key that unlocks both the block-cut reduction and Odd-First \textsc{H-BRE}.
+
+\begin{theorem}[Universal Sharp Independence Floor, Lean \lean{R1.H3.R1.H2.R1.H2}]\label{thm:alpha_floor}
+For every odd integer $n = 2k + 1 \ge 11$ ($k \ge 5$) and every $C_n$-free $3$-edge-coloring $(c_0, c_1, c_2)$ of $K_{4n-3}$, every color class satisfies
+\[
+  \alpha(c_i) \le \frac{3n - 1}{2} = 3k + 1.
+\]
+\end{theorem}
+
+\begin{proof}[Proof structure]
+Suppose color $c_i$ has an independent set $S$ of size $s \ge 3k + 2$, so $K[S]$ is $2$-colored by the remaining two colors (Red and Blue) without a monochromatic $C_{2k+1}$. We prove in Lean (\lean{H2.R1.H1}) the $2$-color circumference Ramsey bound on $K_{3k+1}$: every $2$-coloring of $K_{3k+1}$ ($k \ge 5$) contains a monochromatic cycle of length at least $2k + 1$. By Lemma~\ref{lem:jewel_k3k1} below, $K[S]$ is $1$-cleanly bipartite-structured: deleting at most one vertex leaves $S' = V_1 \sqcup V_2$ with $|V_1| \le |V_2| \le 2k$, $B[S'] = K[V_1] \sqcup K[V_2]$, and $R[S'] = K[V_1, V_2]$. Since $|S| \ge 3k + 2$, the external set $M = V(K_{8k+1}) \setminus S$ has size $\le 5k - 1$, and coupling $M$ into $(V_1, V_2)$ via the bipartite path-hopping criterion \lean{hop\_spanning\_ok} (Lemma~\ref{lem:hop_spanning}) forces a monochromatic $C_{2k+1}$ (\lean{H2.R1.H3}), contradiction.
+\end{proof}
+
+\subsection{Peel-Free Block-Cut Reduction}
+
+Using Theorem~\ref{thm:alpha_floor} together with Brandt--Kopylov (Theorem~\ref{thm:kopylov_brandt}), we decompose the densest color class $G$ into its $2$-connected blocks without needing any peeling spline.
+
+\begin{theorem}[Peel-Free Block-Cut Reduction, Lean \lean{R1.H3.R1.H2.R1.H3.R1}]\label{thm:block_cut}
+Let $n = 2k + 1 \ge 11$ be odd, and let $(c_0, c_1, c_2)$ be a $C_n$-free $3$-edge-coloring of $K_{4n-3}$ with $\alpha(c_i) \le 3k + 1$ for every $i$ and $G = c_{i_0}$ satisfying~\eqref{eq:odd_eneed}. Then:
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Small non-bipartite block bound, \lean{H3.R1.H1})} Every $2$-connected non-bipartite $C_n$-free block $B$ of order $m$ satisfies $e(B) \le k(m - 1)$ for $n \le m \le 2n - 3$, and $4e(B) \le m^2$ for $2n - 2 \le m \le 2n$.
+  \item \emph{(Unique dominant block)} Consequently, $G$ contains a unique $2$-connected block $B_{\mathrm{dom}}$ of order $m_1 \ge 2n + 1$, which is either:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \textbf{bipartite} ($B_{\mathrm{dom}} = (U, V)$ with $n \le |U| \le |V| \le 3k + 1$), covered by Theorem~\ref{thm:missing_thm2} below; or
+    \item \textbf{non-bipartite} of order $m_1 \in [2n + 1, 4n - 3]$ satisfying
+    \[
+      6\bigl(e(B_{\mathrm{dom}}) + k(4n - 3 - m_1)\bigr) \ge (4n - 3)(4n - 4),
+    \]
+    covered by Odd-First \textsc{H-BRE} in Section~\ref{sec:odd_nonbip}.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Let $B_1, \dots, B_r$ be the blocks of $G$ of orders $m_j = t_j + 1$, so $\sum_{j=1}^r t_j \le 8k$. Every block with $t_j \le 4k - 2$ ($m_j \le 2n - 3$) has $e(B_j) \le k t_j$: this is immediate for $m_j \le n - 1$ ($\binom{t_j+1}{2} \le kt_j$), for bipartite blocks ($\lfloor (t_j+1)^2/4 \rfloor \le kt_j$), and for non-bipartite $C_n$-free blocks via Part~(1) (Theorem~\ref{thm:kopylov_brandt}). If no block has $t_j \ge 4k - 1$, then $e(G) \le 8k^2 < E_{\mathrm{need}}(n)$, impossible. If at least two blocks have $t_j \ge 4k - 1$ (so $m_j \ge 2n - 2$), then $m_1 + m_2 \le 4n - 2$ forces $m_j \le 2n$ on both, and Part~(1) bounds $e(B_j) \le \lfloor m_j^2/4 \rfloor$, giving $e(G) \le 2 \cdot 4k^2 + 2k < E_{\mathrm{need}}(n)$. Thus a unique dominant block $B_1$ has $m_1 \ge 2n - 1$; if $m_1 \in \{2n - 1, 2n\}$, again $e(B_1) \le \lfloor m_1^2/4 \rfloor$ gives $e(G) \le 4k^2 + k(4k + 1) < E_{\mathrm{need}}(n)$. Hence $m_1 \ge 2n + 1$, and every other block satisfies $e(B_j) \le k t_j$, yielding the stated bound.
+\end{proof}
+
+\subsection{Dominant $2$-Connected Bipartite Blocks (Missing Theorem~2)}
+
+We now give a complete, regularity-free proof ruling out the dominant bipartite block outcome for \emph{all} odd $n = 2k + 1 \ge 11$ (Lean subtree \lean{R1.H3.R1.H2.R1.H3.R1.H2}, $10$ files, $40{,}826$ lines).
+
+Suppose Green ($G$) has a dominant $2$-connected bipartite block $B_{\mathrm{gr}} = (U, V)$ with $|U| = a \le |V| = b \le 3k + 1$ (by Theorem~\ref{thm:alpha_floor}) and $M := V(K_{8k+1}) \setminus (U \cup V)$ of size $m = 8k + 1 - a - b$. Because $B_{\mathrm{gr}}$ is a maximal $2$-connected block of $G$:
+\begin{enumerate}[leftmargin=2em]
+  \item $K[U]$ and $K[V]$ are $100\%$ Red/Blue (zero Green edges inside $U$ or $V$).
+  \item Every connected component of $G[M]$ attaches in Green to at most one vertex of $U \cup V$; hence every $x \in M$ sends at most one Green edge into $U \cup V$ total, and $\sum_{w \in U \cup V} d_G(w, M) \le m$.
+  \item Writing $h_{\mathrm{hang}}(m, n) := \max\{\sum_i \ex(t_i + 1, C_n) : \sum_i t_i = m\}$, we have $ab + h_{\mathrm{hang}}(m, n) \ge E_{\mathrm{need}}(n)$.
+\end{enumerate}
+
+\begin{lemma}[Exact Window Bounds for All Odd $n \ge 11$]\label{lem:window}
+For every odd $n = 2k + 1 \ge 11$ ($k \ge 5$) and every valid window $(a, b, m)$ with $n \le a \le b \le 3k + 1$, $m = 8k + 1 - a - b$, and $ab + h_{\mathrm{hang}}(m, n) \ge E_{\mathrm{need}}(n)$:
+\[
+  h_{\mathrm{hang}}(m, n) \le km, \qquad (a - k)(b - k) \ge \frac{11}{3}k^2 + \frac{1}{3}k,
+\]
+and consequently $b > 2.914k$, $a > 2.833k - 1$, and $2k - 1 \le m < 2.253k + 2$. In particular, for $11 \le n \le 29$, every window has either $b = 3k + 1$ or $(a, b, m) = (3k, 3k, 2k + 1)$; for $31 \le n \le 43$, the only additional window is $(3k - 1, 3k, 2k + 2)$.
+\end{lemma}
+
+\begin{proof}
+If $m = 4k - 1$, then $a = b = 2k + 1$ gives $ab + h_{\mathrm{hang}}(4k-1, n) = 8k^2 + 4k + 1 < E_{\mathrm{need}}(n)$. Thus $m \le 4k - 2$. Checking $1 \le t \le 4k - 2$ shows $\ex(t + 1, C_n) \le kt$ for every $t$ (using $\binom{t+1}{2} \le kt$ for $t \le 2k - 1$ and $\lfloor (t+1)^2/4 \rfloor \le kt$ for $2k \le t \le 4k - 2$), whence $h_{\mathrm{hang}}(m, n) \le km$. Substituting $m = 8k + 1 - a - b$ into $ab + km \ge \frac{32}{3}k^2 + \frac{4}{3}k$ rearranges to $(a - k)(b - k) \ge \frac{11}{3}k^2 + \frac{1}{3}k$, from which the bounds on $b, a, m$ follow directly.
+\end{proof}
+
+\begin{definition}[$d$-Cleanly Bipartite-Structured]
+A $2$-colored complete graph $K[S]$ is \emph{$d$-cleanly bipartite-structured} ($d \in \{1, 2\}$) if there exists $D \subseteq S$ with $|D| \le d$ and a partition $S \setminus D = S_1 \sqcup S_2$ with $|S_1| \le |S_2| \le 2k$ such that one color induces $K[S_1, S_2]$ and the other induces $K[S_1] \sqcup K[S_2]$.
+\end{definition}
+
+\begin{lemma}[Bipartite Absorption, 4-Line Jewel, and $K_{3k+1}$ Structure Theorem]\label{lem:jewel_k3k1}
+Let $n = 2k + 1 \ge 7$ ($k \ge 3$).
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Bipartite Absorption)} If $K[S]$ ($|S| \ge 2k + 2$) is $C_n$-free $2$-colored and contains disjoint subsets $A_0, B_0$ with $|A_0| \ge k + 1$, $|B_0| \ge k$ such that $A_0 \times B_0$ is monochromatic (say Red) and $A_0, B_0$ are Blue cliques, then $K[S]$ is $1$-cleanly bipartite-structured.
+  \item \emph{(4-Line Jewel)} If a $2$-coloring of $K_s$ is $\{C_{2k+1}, C_{2k+2}\}$-free, then neither color contains a cycle of length $\ge 2k + 3$.
+  \item \emph{($K_{3k+1}$ Structure Theorem, Lean \lean{H3.R1.H2.R1.H1})} Every $C_{2k+1}$-free $2$-coloring of $K_s$ ($s \ge 3k + 1$, $k \ge 5$) is $1$-cleanly bipartite-structured.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) No $v \in S \setminus (A_0 \cup B_0)$ can have Red neighbors in both $A_0$ and $B_0$ (else alternating through $A_0, B_0$ yields a Red $C_{2k+1}$), and at most one $v_0 \in S \setminus (A_0 \cup B_0)$ can have $\ge 2$ Blue neighbors in both $A_0$ and $B_0$ (else two such vertices link $K_B[A_0], K_B[B_0]$ into Blue cycles of every length in $[6, 2k + 3] \ni 2k + 1$). Every remaining vertex of $S \setminus (A_0 \cup B_0 \cup \{v_0\})$ is $100\%$ Blue to one of $A_0, B_0$ and misses $\le 1$ Red edge to the other, partitioning $S \setminus \{v_0\} = \tilde{A} \sqcup \tilde{B}$ with $R[S \setminus \{v_0\}]$ bipartite on $(\tilde{A}, \tilde{B})$ (any Red edge inside $\tilde{A}$ or $\tilde{B}$ closes via $A_0, B_0$ to a Red $C_{2k+1}$). If $v_0$ exists, no Blue edge crosses $\tilde{A} \times \tilde{B}$; if not, $E_B(\tilde{A}, \tilde{B})$ is a star whose center we delete.
+
+(2) Let $C = (v_0, v_1, \dots, v_{\ell-1}, v_0)$ be a shortest monochromatic cycle of length $\ell \ge 2k + 3$, say Blue. Every step-$2$ chord $v_i v_{i+2}$ is Red (else Blue $C_{\ell-1}$), and every step-$3$ chord $v_i v_{i+3}$ is Red (else Blue $C_{\ell-2}$). Then
+\[
+  v_0 - v_2 - v_4 - \dots - v_{2k} - v_{2k+2} - v_{2k-1} - v_{2k-3} - \dots - v_3 - v_0
+\]
+is a Red cycle of length $(k + 2) + (k - 1) = 2k + 1$, contradiction!
+
+(3) Every $2$-coloring of $K_{3k+1}$ contains a monochromatic cycle of length $\ge 2k + 1$; by Part~(2) and $C_{2k+1}$-freeness, it contains a monochromatic $C_{2k+2}$ (say Blue). By Nikiforov--Schelp~\cite{NikiforovSchelp2008} (Lemma~14, mechanized directly in Lean), $B[V(C_{2k+2})]$ is bipartite on $(A_0, B_0)$ with $|A_0| = |B_0| = k + 1$. Deleting at most one star-center from $E_R(A_0, B_0)$ leaves $A_0 \times B_0'$ $100\%$ Blue with $|B_0'| \ge k$, and Part~(1) finishes the proof.
+\end{proof}
+
+\begin{theorem}[One-Sided Bipartite-Structured Closure, Lean \lean{H3.R1.H2.R1.H2}]\label{thm:onesided}
+Let $n = 2k + 1 \ge 11$ ($k \ge 5$) and let $(a, b, m)$ be a valid window of Lemma~\ref{lem:window}. Suppose one side $S \in \{U, V\}$ (with opposite side $T$) is $d$-cleanly bipartite-structured, where either $d = 1$ (any odd $n \ge 11$) or $d = 2$ (for $k \ge 13$ with $S = V$). Then $H := K[U] \cup K[V] \cup (K[M, U \cup V] \setminus E_G(M, U \cup V))$ contains a monochromatic $C_n$ --- with \emph{zero} structural assumptions on $K[T]$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Write $S \setminus D = V_1 \sqcup V_2$ with $|V_1| \le |V_2| \le 2k$, $B[S'] = K[V_1] \sqcup K[V_2]$, and $R[S'] = K[V_1, V_2]$. At most one vertex $x^* \in M$ has $\ge 2$ Blue neighbors in both $V_1$ and $V_2$.
+\begin{itemize}[leftmargin=1.5em]
+  \item If $|V_1| \ge k + 1$: no $x \in M$ sends Red edges to both $V_1$ and $V_2$, splitting $M \setminus \{x^*\} = M_1 \sqcup M_2$. Insertion into Hamiltonian cycles of $K_B[V_2]$ and $K_B[V_1]$ rules out $|V_1| \ge k + 2$ directly; at $|V_1| = k + 1$, every $x \in M_2$ has $d_R(x, V_2) \ge |V_2| - 2$, making $R[M_2, V_2]$ hop-spanning (Lemma~\ref{lem:hop_spanning}).
+  \item If $|V_1| \le k$: setting $q := n - |V_2|$ and threshold $\theta \in \{2, 3, 2q\}$, at most $q - 1$ vertices of $M$ have $\ge \theta$ Blue neighbors in $V_2$; the remaining set $M_{\mathrm{red}}$ ($|M_{\mathrm{red}}| \ge k$) satisfies $d_R(x, V_2) \ge |V_2| - \theta$, making $R[M_{\mathrm{red}}, V_2]$ hop-spanning and forcing $E_R(M_{\mathrm{red}}, V_1) = \emptyset$.
+\end{itemize}
+In both cases we obtain $M_0 \subseteq M$ ($|M_0| \ge k$) with $0$ Red edges to $V_1$ and a Red $P_{2k-1}$ in $R[M_0, V_2]$ between every pair of distinct vertices of $M_0$. Partitioning $T = T_R \sqcup T_B$ where $T_R := \{u \in T : d_R(u, M_0) \ge 2\}$ forces $T_R$ to be a Blue clique ($|T_R| \le 2k$), so $|T_B| \ge |T| - 2k$ and every $u \in T_B$ has $\le 1$ Red edge to $M_0$. Greedy Blue placement of $k$ vertices of $M_0$ into the $k$ gaps of $k + 1$ low-Green-degree vertices of $V_1 \cup T_B$ (anchored by a single Blue edge in $K_B[V_1]$) closes a Blue $C_{2k+1}$.
+\end{proof}
+
+\begin{theorem}[Unified Structure Theorem and Missing Theorem~2, Lean \lean{H3.R1.H2.R1.H3}]\label{thm:missing_thm2}
+Let $n = 2k + 1 \ge 11$ ($k \ge 5$). No $C_n$-free $3$-edge-coloring of $K_{4n-3}$ can have a dominant $2$-connected bipartite block $B_{\mathrm{gr}} = (U, V)$ in its densest color class.
+\end{theorem}
+
+\begin{proof}[Proof structure]
+For $b = 3k + 1$, Lemma~\ref{lem:jewel_k3k1}(3) and Theorem~\ref{thm:onesided} ($d = 1$) immediately close the coloring. For the remaining non-Route-1 windows ($b \le 3k$, which by Lemma~\ref{lem:window} only arise for $n \ge 11$ at $(3k, 3k, 2k+1)$ and for $n \ge 31$ with $a \le b \le 3k$), we establish the \emph{Unified Structure Theorem} (\lean{H3.R1.H2.R1.H3}): partitioning $M = M_R \sqcup M_B$ by majority color into $S = V$ (size $s$, degree $\ge d_0 = \lceil (s - h)/2 \rceil$, $h \in \{0, 1\}$) yields a $k$-subset $X \subseteq M_R$ (WLOG) and branches into two exhaustive outcomes:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Outcome~A (\lean{H3.R1.H2.R1.H3.R1.H1}):} For all $u, v \in S$, $R[X, S \setminus \{u, v\}]$ is $X$-Hamilton-connected. Then $V_R := \{v \in S : d_R(v, X) \ge 2\}$ is a Blue clique of size $\in [k + 2, 2k]$; deleting at most $h$ Green-heavy vertex from $V_0 := S \setminus V_R$ leaves $E_B(V_R, V_0')$ a star (two disjoint Blue edges close via $B[X, V_0']$ and $K_B[V_R]$ to a Blue $C_n$); deleting the star-center leaves $V_R'' \times V_0''$ $100\%$ Red and forces $V_0''$ to have zero Red edges via Lemma~\ref{lem:hop_spanning}. Thus $K[S]$ is $(1 + h)$-cleanly bipartite-structured.
+  \item \textbf{Outcome~B (\lean{H3.R1.H2.R1.H3.R1.H2}):} Some $u, v \in S$ lack an $X$-spanning path in $R[X, W]$ ($W = S \setminus \{u, v\}$). Applying Lemma~\ref{lem:hop_spanning}(1) and a path-reversal claim extracts a bipartition $W = A \sqcup B$ and disjoint sets $M_1, M_2 \subseteq M$ with $|M_1| + |M_2| \ge k - 2$, where vertices in $M_1$ are almost complete in Red to $A$ and in Blue to $B$ (and symmetrically for $M_2$). If $\max(|M_1|, |M_2|) \ge k$, both $A^{**}$ (Blue clique) and $B^{**}$ (Red clique) arise and no two disjoint edges of either color can cross $A^{**} \times B^{**}$ (immediate contradiction or padded Lemma~\ref{lem:jewel_k3k1}(1)). If $\max(|M_1|, |M_2|) \le k - 1$, picking a bridge $z \in M \setminus (M_1 \cup M_2)$ produces a monochromatic complete bipartite core $A'' \times B''$ via Lemma~\ref{lem:hop_spanning}(2), again forcing $K[S]$ to be $1$-cleanly bipartite-structured by Lemma~\ref{lem:jewel_k3k1}(1).
+\end{enumerate}
+In every case, Theorem~\ref{thm:onesided} forces a monochromatic $C_n$, completing the proof.
+\end{proof}

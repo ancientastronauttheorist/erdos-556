@@ -1,0 +1,160 @@
+\section{Even Cycles $n = 2m \ge 10$: Bipartite \textsc{H-BRE} Architecture}\label{sec:even}
+
+In this section we prove Theorem~\ref{thm:main} for all even $n = 2m \ge 10$ ($m \ge 5$), formalized in Lean subtree \lean{R1.H3.R1.H1} ($463$ files: $153$ reductions and $310$ proofs, totaling $1{,}243{,}039$ lines).
+
+\subsection{Reduction to $K_{4m-1, 4m-2}$ and Non-Inductive $\br(C_{2m}, C_{2m}) \le 2m$}
+
+Given any $C_{2m}$-free $3$-edge-coloring $(c_0, c_1, c_2)$ of $K_{8m-3}$ ($m \ge 5$), partition its vertex set arbitrarily into two parts $A$ and $Y$ with $|A| = 4m - 1$ and $|Y| = 4m - 2$. By pigeonhole over the $3$ colors on $A \times Y$, some color class $c_{i_0}$ induces a bipartite subgraph $B = (A, Y) \subseteq K_{4m-1, 4m-2}$ with
+\begin{equation}\label{eq:even_pigeonhole}
+  3\,e(B) \ge (4m - 1)(4m - 2) \qquad\text{and}\qquad C_{2m} \not\sqsubseteq B.
+\end{equation}
+If $B$ contained an empty $K_{2m, 2m}$ (subsets $S \subseteq A, T \subseteq Y$ of size $2m$ with $e_B(S, T) = 0$), then the remaining two color classes would $2$-edge-color $K[S, T] \cong K_{2m, 2m}$ without a monochromatic $C_{2m}$. The following theorem rules this out completely.
+
+\begin{theorem}[Diagonal Bipartite Ramsey Bound, Lean \lean{R1.H3.R1.H1.R1.H1}]\label{thm:br_c2m}
+For every integer $m \ge 5$, every $2$-edge-coloring of $K_{2m, 2m}$ contains a monochromatic $C_{2m}$; that is, $\br(C_{2m}, C_{2m}) \le 2m$.
+\end{theorem}
+
+\begin{proof}[Proof structure]
+Recovering the diagonal case of Yan and Peng~\cite{YanPeng2024} without induction on~$m$, our self-contained proof on $(2m, 2m)$ proceeds in three steps:
+\begin{enumerate}[leftmargin=2em]
+  \item In any $C_{2m}$-free $2$-edge-coloring $(R, B)$ of $K_{2m, 2m}$, neither color contains a monochromatic $K_{m-1, m-1}$ (else its complement induces a dense structure forcing $C_{2m}$ in the other color, or a $C_{2m}$ directly inside the remaining vertices).
+  \item Every $C_{\ge 2m}$-free bipartite subgraph $H \subseteq K_{2m, 2m}$ with no empty $K_{m-1, m-1}$ satisfies $e(H) \le 2m^2 - 1$ (proved via two leaves \lean{H1.R1.H1} and \lean{H1.R1.H2}).
+  \item Every $C_{2m}$-free bipartite subgraph $H \subseteq K_{2m, 2m}$ containing some longer cycle $C_{2c}$ ($c \ge m + 1$) satisfies $e(H) \le 2m^2 - 1$ (\lean{H1.R1.H3}).
+\end{enumerate}
+Since $e(R) + e(B) = 4m^2 > 2(2m^2 - 1)$, a contradiction follows.
+\end{proof}
+
+By Theorem~\ref{thm:br_c2m}, the dense bipartite color class $B \subseteq K_{4m-1, 4m-2}$ satisfying~\eqref{eq:even_pigeonhole} has \textbf{no empty $K_{2m, 2m}$}. We now partition $B$ according to the length $2(m + d)$ of a shortest cycle of length at least $2m$ in $B$ (if any exists):
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Case $r = 0$ (\lean{R1.H3.R1.H1.R1.H2}):} $B$ is $C_{\ge 2m}$-free.
+  \item \textbf{Case $d \ge 8$ (\lean{R1.H3.R1.H1.R1.H3}):} $B$ avoids $C_{2m}, C_{2m+2}, \dots, C_{2m+14}$ and contains some $C_{2k}$ with $k \ge m + 8$.
+  \item \textbf{Case $1 \le d \le 7$ (\lean{R1.H3.R1.H1.R1.H4}):} $B$ avoids $C_{2m}$ and contains $C_{2(m+d)}$ for some $1 \le d \le 7$.
+\end{itemize}
+
+\subsection{Eliminating $C_{\ge 2m}$-Free Graphs ($r = 0$) and Long Gaps ($d \ge 8$)}
+
+\begin{theorem}[Cases $r = 0$ and $d \ge 8$, Lean \lean{R1.H3.R1.H1.R1.H2}, \lean{H3}]\label{thm:even_r0_d8}
+For every integer $m \ge 5$ and every $C_{2m}$-free bipartite graph $B \subseteq K_{4m-1, 4m-2}$:
+\begin{enumerate}[leftmargin=2em]
+  \item If $B$ has no empty $K_{2m, 2m}$ and is $C_{\ge 2m}$-free, then $3e(B) < (4m - 1)(4m - 2)$.
+  \item If $B$ has no cycle of length $2(m+1), \dots, 2(m+7)$ and contains some cycle of length $\ge 2(m+8)$, then $3e(B) < (4m - 1)(4m - 2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof structure]
+(1) For $r = 0$, we apply centroid decomposition to the block-cut tree of~$B$. Every block satisfies Jackson's bipartite Erd\H{o}s--Gallai bound $g_{\mathrm{EG}}$ (Theorem~\ref{thm:jackson}(2)); large $2$-connected blocks with $\min(a, b) \ge m + 1$ satisfy an $(h, h)$-disintegration bound; and combining the no-empty-$K_{2m, 2m}$ condition across the centroid partition forces $3e(B) < (4m - 1)(4m - 2)$ by closed-form integer algebra for all $m \ge 5$.
+
+(2) For $d \ge 8$, we greedily extract a maximal family of vertex-disjoint shortest cycles $C_1, \dots, C_r$ of length $> 2m$ in~$B$. Since $|V(C_i)| \ge 2(m + 8) > 2m$ and $|V(B)| = 8m - 3$, necessarily $r \in \{1, 2, 3\}$, and the leftover subgraph $R^* := B - \bigcup_{i=1}^r V(C_i)$ is $C_{\ge 2m}$-free (hence bounded by $g_{\mathrm{EG}}$). On each cycle $C_i$ of length $2(m + d_i)$ with $d_i \ge 8$, any external vertex $v$ avoids cyclic shifts $2, \dots, d_i + 1$ on $C_i$, capping $d_{C_i}(v) \le 2\lfloor L_i / (d_i + 3)\rfloor + 2 \le \frac{2}{11}L_i + 2$, and the 1-shift internal chord bound caps $e(B[C_i])$. Summing over $r \in \{1, 2, 3\}$ gives $3e(B) < (4m - 1)(4m - 2)$ for all $m \ge 5$.
+\end{proof}
+
+\subsection{The Five Core Engines for $1 \le d \le 7$}
+
+The heart of the even-cycle proof is Case~$1 \le d \le 7$ (\lean{R1.H3.R1.H1.R1.H4}). Greedily extracting a maximal family of vertex-disjoint shortest cycles $C_1, \dots, C_r$ of length $> 2m$ yields $r \in \{1, 2, 3\}$ cycles of lengths $2L_i = 2(m + d_i)$ ($1 \le d_1 \le \dots \le d_r$, $d_1 \le 7$) and a $C_{\ge 2m}$-free remainder $R^* := B - \bigcup_{i=1}^r V(C_i)$. Five self-contained analytic engines close every $m \ge 5$.
+
+\begin{theorem}[Bipartite GHLM Path-Progression Theorem, Lean \lean{R1.H3.R1.H1.R1.H4.R1.H1}]\label{thm:bip_ghlm}
+Let $k \ge 1$ and let $(G, x, y)$ be a rooted bipartite graph with $|V(G)| \ge 3$, $x \neq y$, $xy \notin E(G)$, and $G + xy$ $2$-connected. If $d_G(v) \ge k + 1$ for every $v \in V(G) \setminus \{x, y\}$, then $G$ contains $k$ simple $(x, y)$-paths of $k$ consecutive same-parity lengths $\ell, \ell + 2, \dots, \ell + 2(k - 1)$ with $\ell \ge 2$.
+\end{theorem}
+
+\begin{remark}
+Theorem~\ref{thm:bip_ghlm} is the bipartite case of Liu--Ma~\cite{LiuMa2018} (Theorem~1.5) and Gao--Huo--Liu--Ma~\cite{GaoHuoLiuMa2022} (Theorem~3.1). Our Lean~4 mechanization (\lean{H4.R1.H1}, $4$ files, $9{,}946$ lines) proves it completely from scratch by strong induction on $|V(G)| + |E(G)|$, extracting a maximal induced complete bipartite core $Q = (Q_1, Q_2)$ with $x \in Q_2$, $y \notin Q$, $|Q_1| \ge |Q_2| \ge 2$, and handling both $|V(C)| = 1$ and $|V(C)| \ge 2$ (including $k = 2$ directly, eliminating any external appeal to Fan or Bondy--Vince).
+\end{remark}
+
+\begin{theorem}[2-Row Universal $O(L)$ Cross-Cycle Bound, Lean \lean{CycleBounds}]\label{thm:two_row}
+Let $C_i, C_j$ ($1 \le i < j \le r$) be two vertex-disjoint cycles from the greedy shortest-long-cycle extraction, with lengths $2L_i = 2(m + d_i)$ and $2L_j = 2(m + d_j)$ ($1 \le d_i \le d_j$).
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Equal lengths $d_i = d_j = d$, $L_i = L_j = L = m + d$)} For $d = 1$:
+  \[
+    e_B(C_i, C_j) \le \begin{cases}
+      \frac{1}{2}L^2 + 2L & L \equiv 0 \pmod 4, \\
+      \frac{1}{2}L^2 + 2L + 4 & L \equiv 2 \pmod 4, \\
+      \frac{1}{2}(L - 3)^2 + 4L - 2 & L \text{ odd}
+    \end{cases}
+    \;\le\; \tfrac{1}{2}L^2 + 2L + 4.
+  \]
+  For $d \ge 2$, setting $s_{\max} := \lfloor 2L / (d + 3) \rfloor$:
+  \[
+    e_B(C_i, C_j) \le \begin{cases}
+      2s_{\max}^2 + 4dL & L \text{ odd}, \\
+      4(a^2 + b^2) + 4dL & L \text{ even},\; a = \min(s_{\max}, \lfloor L/4\rfloor),\; b = s_{\max} - a.
+    \end{cases}
+  \]
+  \item \emph{(Arbitrary lengths $1 \le d_i \le d_j$)} For any $b_{\mathrm{sh}} \in \{0\} \cup [d_j - d_i + 2,\, d_j + 1]$, let $F := \{2, \dots, d_i + 1\} \cup (\{b_{\mathrm{sh}}\} \setminus \{0\})$ and let $\alpha(L_i; F)$ denote the maximum size of an $F$-free subset of $\{0, \dots, L_i - 1\}$. Then
+  \[
+    e_B(C_i, C_j) \le L_j \cdot \alpha(L_i; F) + (2b_{\mathrm{sh}} + 3)(L_i + L_j - 1).
+  \]
+  In particular, $b_{\mathrm{sh}} = 0$ gives $e_B(C_i, C_j) \le \frac{1}{2}L_i L_j + 3(L_i + L_j) + L_j$; $(d_i, d_j) = (1, 2)$ ($b_{\mathrm{sh}} = 3$) gives $\le \frac{2}{5}L_i L_j + 9(L_i + L_j - 1) + 2L_j$; and $(d_i, d_j) = (1, 3)$ ($b_{\mathrm{sh}} = 4$) gives $\le \frac{1}{3}L_i L_j + 11(L_i + L_j - 1) + 2L_j$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By greedy minimality of $C_i$ in $B - \bigcup_{q < i} V(C_q)$, every cycle in $B[V(C_i) \cup V(C_j)]$ avoids all lengths $2\ell$ for $\ell \in [m, m + d_i - 1]$. Identify $E_1 := E_B(A(C_j), Y(C_i))$ with a subset of $[0, L_j - 1] \times [0, L_i - 1]$, where $(i', p')$ denotes edge $x'_{i'} y_{p'}$ (the opposite direction $E_2$ is symmetric).
+
+\emph{Part~(1).} Take modular diagonals $s = (i' + p') \bmod L$ and $t = (i' - p') \bmod L$. For $d = 1$, any $(i', p')$ on $s$-diagonal $s$ and $(j', q')$ on $s$-diagonal $s + 2 \bmod L$ have differences $dx = (j' - i') \bmod L$, $dy = (q' - p') \bmod L$ with $dx + dy \equiv 2 \pmod L$: either $dx + dy = L + 2$ (yielding $(L - dx) + (L - dy) = L - 2 = m - 1$, a $C_{2m}$), or $(dx, dy) \in \{(0, 2), (2, 0), (1, 1)\}$, where $(0, 2)$ and $(2, 0)$ immediately give a $C_{2m}$. Hence only $(1, 1)$ avoids conflict. Thus any $s$-diagonal with $n_s \ge 2$ forces $n_{s+2} = 0$, so $S_s := \{s : n_s \ge 2\}$ and symmetrically $T_t := \{t : m_t \ge 2\}$ are distance-$2$-free. Counting via the bijection (odd $L$) or $2$-to-$1$ parity map (even $L$) $(i', p') \mapsto (i' + p', i' - p')$ and doubling for $E_2$ gives Part~(1) for $d = 1$. For $d \ge 2$, each shift in $\{2, \dots, d + 1\}$ permits at most $d$ non-conflicting partners per vertex, so $\{s : n_s \ge d + 1\}$ avoids $\{2, \dots, d + 1\}$ and has size $\le s_{\max}$.
+
+\emph{Part~(2).} On the non-wrapping rectangle $[0, L_j - 1] \times [0, L_i - 1]$, let $D_t = \{(i', p') \in E_1 : i' - p' = t\}$ have $i'$-span $I_t = [a_{\min}(t), a_{\max}(t)]$, and let $D'_s = \{(i', p') \in E_1 : i' + p' = s\}$ have $i'$-span $J_s = [b_{\min}(s), b_{\max}(s)]$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Rule~B ($a \in [2, d_i + 1]$):} If $(i_1, p_1) \in D_t$ and $(i_2, p_2) \in D_{t+a}$ satisfy $i_1 \ge i_2$, then $dx = i_1 - i_2 \ge 0$ and $p_1 - p_2 = dx + a \in [a, L_i - 1]$, forming a cycle of length $2 + 2dx + 2(L_i - dx - a) = 2(L_i + 1 - a) \in [2m, 2L_i - 2]$, forbidden. Thus $a_{\max}(t) < a_{\min}(t + a)$.
+  \item \emph{Rule~A ($b \in [d_j - d_i + 2, d_j + 1]$):} If $(i_1, p_1) \in D_t$ and $(i_2, p_2) \in D_{t+b}$ satisfy $i_2 \ge i_1 + b$, then $dx = i_2 - i_1 \ge b$ and $p_2 - p_1 = dx - b \ge 0$, forming a cycle of length $2 + 2(L_j - dx) + 2(dx - b) = 2(L_j + 1 - b) \in [2m, 2L_i - 2]$, forbidden. Thus $a_{\max}(t + b) \le a_{\min}(t) + b - 1$.
+  \item Reversing $C_i$ gives $b_{\max}(s) < b_{\min}(s + 2)$ by Rule~B ($a = 2$).
+\end{itemize}
+Shrink each interval to $I_t^\circ := [a_{\min}(t) + b_{\mathrm{sh}}, a_{\max}(t)]$, discarding at most $b_{\mathrm{sh}}(L_i + L_j - 1)$ points. At each row $i'$, $A_{i'}^\circ := \{t : i' \in I_t^\circ\}$ is $F$-free (so $|A_{i'}^\circ| \le \alpha(L_i; F)$) and $B_{i'} := \{s : i' \in J_s\}$ is distance-$2$-free. Partition $[0, L_j - 1]$ into $2$-row strips $R_r = \{2r - u, 2r + 1 - u\} \cap [0, L_j - 1]$ ($u \in \{0, 1\}$), and let $S_r := \{s : R_r \subseteq J_s\}$ (distance-$2$-free). Any surviving point $(i', p') \in E_1 \cap R_r$ with $i' \in I_{i'-p'}^\circ$ is either \emph{Type~1} ($i' + p' \notin S_r$, averaging $\le L_i + L_j - 1$ over $u \in \{0, 1\}$) or \emph{Type~2} ($i' + p' \in S_r$). On any fixed $t$-diagonal inside a $2$-row strip $R_r = \{i_0, i_0 + 1\}$, the two candidate points have $s$-values $2i_0 - t$ and $2i_0 - t + 2$ (difference~$2$); since $S_r$ is distance-$2$-free, at most one is Type~2! This gives $\le \frac{1}{2}|I_t^\circ \cap R_r|$ on spanning strips and at most $+\frac{1}{2}$ per boundary strip (averaging $\le \frac{1}{2}(L_i + L_j - 1)$ over $u \in \{0, 1\}$). Picking the better $u \in \{0, 1\}$ gives $|E_1| \le \frac{1}{2}L_j\,\alpha(L_i; F) + (b_{\mathrm{sh}} + \frac{3}{2})(L_i + L_j - 1)$, and doubling for $E_2$ concludes the proof.
+\end{proof}
+
+\begin{theorem}[Top-2 Weighted $3$-Connected Core and Exact Cancellation, Lean \lean{Top2CoreEngine}]\label{thm:top2_core}
+Let $G$ be a bipartite graph with vertex weights $u : V(G) \to \R_{\ge 0}$ satisfying $u_{\min} := \min_{v \in V(G)} u(v) \ge 2$. For every subgraph $K \subseteq G$ with $|V(K)| \ge 3$, define
+\[
+  \Phi(K) := \sum_{v \in V(K)} u(v) - \max_{\substack{a, b \in V(K) \\ a \neq b}} \bigl(u(a) + u(b)\bigr).
+\]
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{(Core existence)} If $e(G) > \Phi(G)$, then $G$ contains a $3$-connected subgraph $K$ ($|V(K)| \ge 4$) with $e(K) > \Phi(K)$ and $\delta(K) > u_{\min}$ (hence $\delta(K) \ge \lfloor u_{\min} \rfloor + 1$).
+  \item \emph{(Exact Top-2 cancellation under exception deletion)} If $e(K') > \Phi(K')$, $E \subseteq V(K')$ has size $e = |E|$, $K_1 := K' - E$ has $|V(K_1)| \ge 3$, and $e_{\mathrm{del}} := e(K') - e(K_1)$, then
+  \[
+    e(K_1) > \Phi(K_1) - \bigl(e_{\mathrm{del}} - e \cdot u_{\min}\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Take a vertex-minimal subgraph $K \subseteq G$ with $|V(K)| \ge 3$ and $e(K) > \Phi(K)$. For $|V(K)| = 3$, bipartiteness gives $e(K) \le 2 \le u_{\min} \le \Phi(K)$, impossible; thus $|V(K)| \ge 4$. Ordering the top three vertices $v_1, v_2, v_3$ of $K$ by~$u$, deleting any $v \in V(K)$ decreases $\Phi$ by at least $\min(u(v), u(v_3)) \ge u_{\min}$, so minimality forces $d_K(v) > u_{\min}$. Suppose $K = K_1 \cup K_2$ across a vertex cut $S = V(K_1) \cap V(K_2)$ of size $s \le 2$ with $|V(K_1)|, |V(K_2)| \ge 3$, and write $T(H)$ for the sum of the two largest weights in~$H$. Checking $s \in \{0, 1, 2\}$ directly (whether $\{v_1, v_2\}$ lie in the same $K_i$ or opposite $K_i$'s) gives $T(K_1) + T(K_2) \ge T(K) + \sum_{v \in S} u(v)$ in every case, hence $\Phi(K_1) + \Phi(K_2) \le \Phi(K)$, contradicting $e(K) \le e(K_1) + e(K_2) \le \Phi(K_1) + \Phi(K_2) \le \Phi(K)$. Thus $K$ is $3$-connected.
+
+(2) Letting $v_1, v_2$ (resp.\ $w_1, w_2$) be the top two vertices of $K'$ (resp.\ $K_1$), inspecting $|\{v_1, v_2\} \cap E| \in \{0, 1, 2\}$ yields $\sum_{v \in E} u(v) - (u(v_1) + u(v_2)) \ge e\,u_{\min} - (u(w_1) + u(w_2))$, and subtracting $e_{\mathrm{del}}$ from $e(K') > \Phi(K')$ gives the inequality.
+\end{proof}
+
+\begin{theorem}[Discontinuous Kneser $S \neq T$ Jump Bounds, Lean \lean{KneserBounds}]\label{thm:kneser_jumps}
+Let $S, T \subseteq \Z_L$ be any two nonempty (possibly distinct) distance-$2$-free subsets with densities $p_S = |S|/L$ and $p_T = |T|/L$. Then:
+\[
+  p_S, p_T > \tfrac{1}{3} \implies \frac{|S - T|}{L} \ge \tfrac{3}{5}, \qquad
+  p_S, p_T > \tfrac{2}{5} \implies \frac{|S - T|}{L} \ge \tfrac{5}{7}, \qquad
+  p_S, p_T > \tfrac{3}{7} \implies \frac{|S - T|}{L} \ge \tfrac{3}{4}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $H = \Stab(S - T)$ have index $q = [\Z_L : H]$. By Kneser's theorem~\cite{Kneser1953}, $|S - T| \ge |S + H| + |T + H| - |H|$. Write $S \subseteq A + H$ ($|A| = r_S$) and $T \subseteq B + H$ ($|B| = r_T$), so $|S - T|/L \ge (r_S + r_T - 1)/q$. If $q = 1$, $|S - T| = L$. If $q = 2$ ($L$ even), either $|S - T| = L$ or $S, T$ each lie in one parity coset of $2\Z_L$, forcing $p_S, p_T \le 1/4$. For $q \ge 3$, on the distance-$2$ graph $G_2(\Z_q)$ (edges $x \sim x + 2 \bmod q$), every proper path-component lifts to $|H|$ paths of the same length, while any full cycle $C_{q/2}$ ($q$ even) lifts to a full parity class of $\Z_L$ containing at most $\lfloor L/4 \rfloor$ distance-$2$-free elements. Hence $p_S \le \max\_p(q, r_S)$, where
+\[
+  \max\_p(q, r) := \begin{cases}
+    1/2 & r = q, \\
+    \min(r, (q - 1)/2)/q & q \text{ odd},\; r < q, \\
+    \max\!\bigl(\min(r, 2\lfloor q/4\rfloor)/q,\; \one[r \ge q/2](\tfrac{1}{4} + \min(r - q/2, \lfloor q/4\rfloor)/q)\bigr) & q \text{ even},\; r < q.
+  \end{cases}
+\]
+Minimizing $(r_S + r_T - 1)/q$ subject to $\max\_p(q, r_S) > p_0$ and $\max\_p(q, r_T) > p_0$ over all $q \ge 1$ yields the three discontinuous jumps $\frac{3}{5}, \frac{5}{7}, \frac{3}{4}$.
+\end{proof}
+
+For any two vertices $u, v$ on the same side of $R^*$ with neighborhoods $S_i, T_i$ on $C_i$ and $S_j, T_j$ on $C_j$, avoiding $C_{2m}$ along $u \to C_i \to v \to C_j \to u$ forces $|S_i - T_i| + |S_j - T_j| \le m + d_i + d_j + 3$. Theorem~\ref{thm:kneser_jumps} then caps the cross-cycle weight $w(v)$ of all but at most $5$ (for $r = 2$) or $9$ (for $r = 3$) vertices per side of $R^*$, keeping the total weight excess $O(m)$ without deleting vertices from $B[R^*]$.
+
+Finally, at small orders $5 \le m \le 9$, the bootstrap margin of \textsc{BipGHLM} tightens and is complemented by three sharp exact-integer tools (all mechanized with zero floating-point arithmetic inside Lean~4):
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{4-Path ($d = 1$) and 6-Path ($d = 2$) Chord-Kill Bounds:} An external vertex $v$ with $W_0$ neighbors on $C_{2(m+d)}$ forbids four (resp.\ six) Cartesian product blocks of chords on $C$, quadratically lowering $e(B[C])$ as a function of $W_0$ via $n_1 = |S \cap (S + 1)|$.
+  \item \textbf{Exact Top-1 Core ($F_1$-Exact) and $K_1 \to K_2$ Discharging:} Minimizing $F_1(K) := e(K) + \tilde{w}(K) - \min_K \tilde{w} - c(|V(K)| - 1)$ yields a $2$-connected core with $\delta(K) \ge \lfloor c - M \rfloor + 1$; discharging from high-weight vertices jumps $\delta$ from $4$ to $5 = \lfloor(m+3)/2\rfloor$ at $m \in \{8, 9\}$ (where Jackson Theorem~1 closes Case~II cleanly).
+  \item \textbf{Book-of-Stars Classification for $m = 5$ (\textsc{Lemma~M5-3}):} Every $2$-connected, $C_{\ge 10}$-free bipartite graph $K = (A, B)$ with $5 \le |A| \le |B|$ and $\delta(K) \ge 3$ admits a $2$-cut $\{a_1, a_3\} \subseteq A$ whose deletion splits $K$ into $t = |A| - 2 \ge 3$ stars $K_{1, b_i}$ ($b_i \ge 3$) with centers $x_i \in A$ and leaves $B_i \subseteq B$ satisfying $N_K(y) = \{a_1, a_3, x_i\}$; hence $e(K) = 3|B|$ and every pair $y_1, y_2 \in B_i$ has $(y_1, y_2)$-paths of \emph{all} even lengths $\{2, 4, 6, 8\}$!
+\end{enumerate}
+
+\subsection{Purely Algebraic Tail ($m \ge 555$) and Four-Band Finite Closure ($5 \le m \le 554$)}
+
+Combining Theorems~\ref{thm:bip_ghlm}--\ref{thm:kneser_jumps} with Jackson's Theorem~\ref{thm:jackson} cleanly splits \lean{H4} ($1 \le d \le 7$) at the purely algebraic threshold $m_{\mathrm{alg}} = 555$:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Purely algebraic closed-form tail $m \ge 555$ (\lean{R1.H3.R1.H1.R1.H4.R1.H3}, $5$ files, $11{,}039$ lines):} For every $m \ge 555$ and every $r \in \{1, 2, 3\}$ and $1 \le d_1 \le \dots \le d_r \le 7$, Top-2 $3$-connected core extraction with 1-cycle-at-a-time cancellation and Kneser weight-capping yields a closed-form integer contradiction to $3e(B) \ge (4m - 1)(4m - 2)$.
+  \item \textbf{Four-band finite closure $5 \le m \le 554$ (\lean{R1.H3.R1.H1.R1.H4.R1.H4}, $439$ files, $1{,}162{,}598$ lines):} Partitioned into four bands --- upper ($140 \le m \le 554$, $415$ integers), mid-upper ($36 \le m \le 139$, $104$ integers), mid-lower ($10 \le m \le 35$, $26$ integers), and micro-core ($5 \le m \le 9$, $5$ integers) --- each verified in exact integer arithmetic inside Lean~4 using the same six engines together with pure-integer Delsarte dual certificates and the Book-of-Stars theorem.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:main} for every even $n = 2m \ge 10$.
