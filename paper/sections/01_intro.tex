@@ -73,42 +73,51 @@ Odd $n \ge 11$ & $\alpha \le \frac{3n-1}{2}$ + Thm~2 + Odd \textsc{H-BRE} & $n_{
 
 \begin{figure}[ht]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  scale=0.92, transform shape,
-  box/.style={rectangle, draw=blue!55!black, fill=blue!4, rounded corners=3pt, align=center, font=\footnotesize, inner sep=4pt, minimum width=2.5cm},
-  leaf/.style={rectangle, draw=green!45!black, fill=green!5, rounded corners=3pt, align=center, font=\scriptsize, inner sep=3.5pt},
-  arr/.style={-{Stealth[length=4pt]}, semithick, draw=black!70}
+  box/.style={rectangle, draw=blue!55!black, fill=blue!5, rounded corners=3pt, align=center, font=\footnotesize, inner sep=4.5pt},
+  leaf/.style={rectangle, draw=green!45!black, fill=green!5, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4pt},
+  arr/.style={-{Stealth[length=4.5pt]}, semithick, draw=black!70}
 ]
-  \node[box, fill=blue!10, font=\footnotesize\bfseries] (root) at (0,0) {$R(C_n;3) \le 4n-3$ ($\forall\, n \ge 4$)};
+  % Row 2 first (widest row) using relative positioning so boxes can NEVER overlap
+  \node[leaf] (e1) at (0,0) {$\br(C_{2m},C_{2m})\le 2m$\\$r=0$ \& $d\ge 8$\\(10 files)};
+  \node[leaf, right=0.55cm of e1] (e2) {$1 \le d \le 7$: BipGHLM,\\2-Row, Top-2, Kneser\\Tail $m\ge 555$ / Fin.\ $5..554$};
+  \node[leaf, right=0.55cm of e2] (o9) {$n=9$ ($K_{33}$)\\$\alpha\le 13$, Odd-Ear\\(19 files)};
+  \node[box,  right=0.55cm of o9] (o11) {Odd $n \ge 11$\\$\alpha \le \frac{3n-1}{2}$ + Block-Cut};
 
-  \node[leaf] (small) at (-5.2,-1.5) {$n \in \{4,6,8\}$\\(5 base modules)};
-  \node[leaf] (n57)   at (-2.3,-1.5) {$n \in \{5,7\}$\\Class $16'$ \& $5$-core\\(10 files)};
-  \node[box]  (even)  at ( 1.4,-1.5) {Even $n=2m \ge 10$\\Bipartite \textsc{H-BRE}\\(463 files)};
-  \node[box]  (odd)   at ( 5.3,-1.5) {Odd $n \ge 9$\\(203 files)};
+  % Row 1 positioned cleanly above its children
+  \path (e1.north) -- (e2.north) coordinate[midway] (midEven);
+  \path (o9.north) -- (o11.north) coordinate[midway] (midOdd);
 
-  \draw[arr] (root) -- (small);
-  \draw[arr] (root) -- (n57);
-  \draw[arr] (root) -- (even);
-  \draw[arr] (root) -- (odd);
+  \node[box]  (even)  at ([yshift=1.75cm]midEven) {Even $n=2m \ge 10$\\Bipartite \textsc{H-BRE}\\(463 files)};
+  \node[box]  (odd)   at ([yshift=1.75cm]midOdd)  {Odd $n \ge 9$\\(203 files)};
+  \node[leaf, left=0.65cm of even]  (n57)   {$n \in \{5,7\}$\\Class $16'$ \& $5$-core\\(10 files)};
+  \node[leaf, left=0.65cm of n57]   (small) {$n \in \{4,6,8\}$\\(5 base modules)};
 
-  \node[leaf] (e1) at (-0.6,-3.2) {$\br(C_{2m},C_{2m})\le 2m$\\$r=0$ \& $d\ge 8$\\(10 files)};
-  \node[leaf] (e2) at ( 2.2,-3.2) {$1 \le d \le 7$: BipGHLM,\\2-Row, Top-2, Kneser\\Tail $m\ge 555$ / Fin.\ $5..554$};
+  % Row 0 centered over Row 1
+  \path (small.west) -- (odd.east) coordinate[midway] (midTop);
+  \node[box, fill=blue!10, font=\footnotesize\bfseries] (root) at ([yshift=3.45cm]midTop |- e1.north) {$R(C_n;3) \le 4n-3$ ($\forall\, n \ge 4$)};
 
-  \draw[arr] (even) -- (e1);
-  \draw[arr] (even) -- (e2);
+  % Row 3 centered cleanly under o11 with guaranteed spacing
+  \node[leaf] (onb)  at ([xshift=1.25cm, yshift=-1.85cm]o11.south) {Dom.\ Non-Bipartite\\Odd-First \textsc{H-BRE}\\Tail $n\ge 501$ / Fin.\ $11..499$};
+  \node[leaf, left=0.55cm of onb] (obip) {Dom.\ Bipartite Block\\Missing Thm~2\\(10 files)};
 
-  \node[leaf] (o9)  at ( 4.1,-3.2) {$n=9$ ($K_{33}$)\\$\alpha\le 13$, Odd-Ear\\(19 files)};
-  \node[box]  (o11) at ( 6.7,-3.2) {Odd $n \ge 11$\\$\alpha \le \frac{3n-1}{2}$ + Block-Cut};
+  % Arrows
+  \draw[arr] (root.south) -- (small.north);
+  \draw[arr] (root.south) -- (n57.north);
+  \draw[arr] (root.south) -- (even.north);
+  \draw[arr] (root.south) -- (odd.north);
 
-  \draw[arr] (odd) -- (o9);
-  \draw[arr] (odd) -- (o11);
+  \draw[arr] (even.south) -- (e1.north);
+  \draw[arr] (even.south) -- (e2.north);
 
-  \node[leaf] (obip) at ( 4.7,-4.9) {Dom.\ Bipartite Block\\Missing Thm~2\\(10 files)};
-  \node[leaf] (onb)  at ( 7.7,-4.9) {Dom.\ Non-Bipartite\\Odd-First \textsc{H-BRE}\\Tail $n\ge 501$ / Fin.\ $11..499$};
+  \draw[arr] (odd.south) -- (o9.north);
+  \draw[arr] (odd.south) -- (o11.north);
 
-  \draw[arr] (o11) -- (obip);
-  \draw[arr] (o11) -- (onb);
-\end{tikzpicture}
+  \draw[arr] (o11.south) -- (obip.north);
+  \draw[arr] (o11.south) -- (onb.north);
+\end{tikzpicture}%
+}
 \caption{Global regularity-free reduction architecture of Theorem~\ref{thm:main} across all $681$ Lean~4 modules ($5$ base-order modules + $676$ new verified files).}
 \label{fig:architecture}
 \end{figure}

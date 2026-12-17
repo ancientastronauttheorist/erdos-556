@@ -60,7 +60,8 @@ Every one of the $676$ modules satisfied the following verification protocol loc
 \begin{enumerate}[leftmargin=2em]
   \item \textbf{Kernel typechecking and axiom audit:} Every file compiles cleanly under Lean~4 (\texttt{v4.33.1}) and Mathlib with strict $\le 512\text{ KiB}$ file size, zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms (relying solely on Lean's standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), and exact type-level agreement with every declared reduction hypothesis.
   \item \textbf{Full tree completeness audit:} Automated dependency-graph auditing confirmed that all $681$ reachable nodes form a closed, acyclic reduction tree rooted at the main theorem \lean{Erdos556.erdos\_556} with zero open leaves and verified SHA-256 checksums across all $676$ files.
-  \item \textbf{Public repository:} The complete $676$-file Lean~4 formalization, SHA-256 manifest, compiled PDF, and LaTeX source of this manuscript are publicly archived at \url{https://github.com/ancientastronauttheorist/erdos-556}.
+  \item \textbf{Public repository:} The complete $676$-file Lean~4 formalization, SHA-256 manifest, compiled PDF, and LaTeX source of this manuscript are publicly archived on GitHub:\\
+  \url{https://github.com/ancientastronauttheorist/erdos-556}.
 \end{enumerate}
 
 \appendix
